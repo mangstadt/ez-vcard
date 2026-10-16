@@ -28,9 +28,11 @@ import ezvcard.ValidationWarning;
 import ezvcard.property.Address;
 import ezvcard.property.ClientPidMap;
 import ezvcard.property.Email;
+import ezvcard.property.Impp;
 import ezvcard.property.Note;
 import ezvcard.property.Organization;
 import ezvcard.property.Photo;
+import ezvcard.property.SocialProfile;
 import ezvcard.property.SortString;
 import ezvcard.property.Sound;
 import ezvcard.property.StructuredName;
@@ -276,6 +278,20 @@ public class VCardParameters extends ListMultimap<LaciToken, String> {
 
 	/**
 	 * <p>
+	 * Defines the name of the online service that an {@link Impp} or
+	 * {@link SocialProfile} property belongs to (for example, "Mastodon"). Its
+	 * value is case-sensitive.
+	 * </p>
+	 * <p>
+	 * <b>Supported versions:</b> {@code 4.0}
+	 * </p>
+	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9554.html#section-4.9">RFC
+	 * 9554 Section 4.9</a>
+	 */
+	public static final LaciToken SERVICE_TYPE = new LaciToken("SERVICE-TYPE");
+
+	/**
+	 * <p>
 	 * This parameter defines how the vCard should be sorted amongst other
 	 * vCards. For example, this can be used if the person's last name (defined
 	 * in the {@link StructuredName} property) starts with characters that
@@ -329,6 +345,21 @@ public class VCardParameters extends ListMultimap<LaciToken, String> {
 
 	/**
 	 * <p>
+	 * Defines the person's username on the messaging or social media service
+	 * that an {@link Impp} or {@link SocialProfile} property points to. It may
+	 * only be used if the property value is a URI. Its value is
+	 * case-sensitive.
+	 * </p>
+	 * <p>
+	 * <b>Supported versions:</b> {@code 4.0}
+	 * </p>
+	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9554.html#section-4.10">RFC
+	 * 9554 Section 4.10</a>
+	 */
+	public static final LaciToken USERNAME = new LaciToken("USERNAME");
+
+	/**
+	 * <p>
 	 * Defines the data type of the property value (for example, "date" if the
 	 * property value is a date without a time component). It is used if the
 	 * property accepts multiple values that have different data types.
@@ -368,8 +399,10 @@ public class VCardParameters extends ListMultimap<LaciToken, String> {
 		 */
 		//m.put(PREF, EnumSet.of(VCardVersion.V4_0));
 
+		m.put(SERVICE_TYPE, EnumSet.of(VCardVersion.V4_0));
 		m.put(SORT_AS, EnumSet.of(VCardVersion.V4_0));
 		m.put(TZ, EnumSet.of(VCardVersion.V4_0));
+		m.put(USERNAME, EnumSet.of(VCardVersion.V4_0));
 
 		supportedVersions = Collections.unmodifiableMap(m);
 	}
@@ -1061,6 +1094,46 @@ public class VCardParameters extends ListMultimap<LaciToken, String> {
 
 	/**
 	 * <p>
+	 * Gets the SERVICE-TYPE parameter value.
+	 * </p>
+	 * <p>
+	 * This parameter defines the name of the online service that an
+	 * {@link Impp} or {@link SocialProfile} property belongs to (for example,
+	 * "Mastodon").
+	 * </p>
+	 * <p>
+	 * <b>Supported versions:</b> {@code 4.0}
+	 * </p>
+	 * @return the service name or null if not set
+	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9554.html#section-4.9">RFC
+	 * 9554 Section 4.9</a>
+	 */
+	public String getServiceType() {
+		return first(SERVICE_TYPE);
+	}
+
+	/**
+	 * <p>
+	 * Sets the SERVICE-TYPE parameter value.
+	 * </p>
+	 * <p>
+	 * This parameter defines the name of the online service that an
+	 * {@link Impp} or {@link SocialProfile} property belongs to (for example,
+	 * "Mastodon").
+	 * </p>
+	 * <p>
+	 * <b>Supported versions:</b> {@code 4.0}
+	 * </p>
+	 * @param serviceType the service name or null to remove
+	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9554.html#section-4.9">RFC
+	 * 9554 Section 4.9</a>
+	 */
+	public void setServiceType(String serviceType) {
+		replace(SERVICE_TYPE, serviceType);
+	}
+
+	/**
+	 * <p>
 	 * Gets the SORT-AS parameter values.
 	 * </p>
 	 * <p>
@@ -1268,6 +1341,46 @@ public class VCardParameters extends ListMultimap<LaciToken, String> {
 	 */
 	public void setTimezone(String timezone) {
 		replace(TZ, timezone);
+	}
+
+	/**
+	 * <p>
+	 * Gets the USERNAME parameter value.
+	 * </p>
+	 * <p>
+	 * This parameter defines the person's username on the messaging or social
+	 * media service that an {@link Impp} or {@link SocialProfile} property
+	 * points to. It may only be used if the property value is a URI.
+	 * </p>
+	 * <p>
+	 * <b>Supported versions:</b> {@code 4.0}
+	 * </p>
+	 * @return the username or null if not set
+	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9554.html#section-4.10">RFC
+	 * 9554 Section 4.10</a>
+	 */
+	public String getUsername() {
+		return first(USERNAME);
+	}
+
+	/**
+	 * <p>
+	 * Sets the USERNAME parameter value.
+	 * </p>
+	 * <p>
+	 * This parameter defines the person's username on the messaging or social
+	 * media service that an {@link Impp} or {@link SocialProfile} property
+	 * points to. It may only be used if the property value is a URI.
+	 * </p>
+	 * <p>
+	 * <b>Supported versions:</b> {@code 4.0}
+	 * </p>
+	 * @param username the username or null to remove
+	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9554.html#section-4.10">RFC
+	 * 9554 Section 4.10</a>
+	 */
+	public void setUsername(String username) {
+		replace(USERNAME, username);
 	}
 
 	/**
