@@ -140,38 +140,43 @@ public class Url extends UriProperty implements HasAltId {
 	}
 
 	/**
-	 * Gets the first TYPE parameter value.
+	 * <p>
+	 * Gets the first TYPE parameter value (typically, this will be either
+	 * "work" or "home").
+	 * </p>
 	 * <p>
 	 * <b>Supported versions:</b> {@code 4.0*}
 	 * </p>
-	 * 
 	 * <p>
 	 * <i>* Some mail clients will add this parameter to URL properties in 2.1
-	 * and 3.0 vCards, however.</i>
+	 * and 3.0 vCards.</i>
 	 * </p>
-	 * 
-	 * @return the TYPE value (typically, this will be either "work" or "home")
-	 * or null if it doesn't exist
+	 * @return the TYPE value or null if it doesn't exist
 	 */
-	public String getType() {
-		return parameters.getType();
+	public UrlType getType() {
+		List<UrlType> types = getTypes();
+		return types.isEmpty() ? null : types.get(0);
 	}
 
 	/**
+	 * <p>
 	 * Replaces all TYPE parameter values with one value.
+	 * </p>
 	 * <p>
 	 * <b>Supported versions:</b> {@code 4.0*}
 	 * </p>
-	 * 
 	 * <p>
 	 * <i>* Some mail clients will add this parameter to URL properties in 2.1
 	 * and 3.0 vCards, however.</i>
 	 * </p>
-	 * @param type the TYPE value (this should be either "work" or "home") or
-	 * null to remove
+	 * @param type the TYPE value or null to remove
 	 */
-	public void setType(String type) {
-		parameters.setType(type);
+	public void setType(UrlType type) {
+		List<UrlType> types = getTypes();
+		types.clear();
+		if (type != null) {
+			types.add(type);
+		}
 	}
 
 	@Override

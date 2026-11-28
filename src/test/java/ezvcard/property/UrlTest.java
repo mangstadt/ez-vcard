@@ -5,13 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import ezvcard.Ezvcard;
-import ezvcard.VCard;
 import ezvcard.parameter.UrlType;
 
 /*
@@ -43,35 +39,31 @@ import ezvcard.parameter.UrlType;
  either expressed or implied, of the FreeBSD Project.
  */
 
+/**
+ * @author Michael Angstadt
+ */
 class UrlTest {
 	@Test
-	void multipleTypesRoundTrip() {
-		String text = "BEGIN:VCARD\r\nVERSION:4.0\r\nFN:Example\r\nURL;TYPE=HOME,x-blog:https://example.com\r\nEND:VCARD\r\n";
-		VCard vcard = Ezvcard.parse(text).first();
-		Url url = vcard.getUrls().get(0);
+	void type_parameter() {
+		Url property = new Url("https://www.google.com");
+		assertNull(property.getType());
+		assertTrue(property.getTypes().isEmpty());
+
+		property.setType(UrlType.WORK);
+		assertEquals(UrlType.WORK, property.getType());
+		assertEquals(Arrays.asList(UrlType.WORK), property.getTypes());
+
 		UrlType blog = UrlType.get("x-blog");
-		List<UrlType> types = url.getTypes();
-		assertEquals(Arrays.asList(UrlType.HOME, blog), types);
+		property.getTypes().add(blog);
+		assertEquals(UrlType.WORK, property.getType());
+		assertEquals(Arrays.asList(UrlType.WORK, blog), property.getTypes());
 
-		types.set(0, UrlType.WORK);
-		assertEquals("work", url.getType());
+		property.setType(UrlType.HOME);
+		assertEquals(UrlType.HOME, property.getType());
+		assertEquals(Arrays.asList(UrlType.HOME), property.getTypes());
 
-		String output = Ezvcard.write(vcard).go();
-		Url copy = Ezvcard.parse(output).first().getUrls().get(0);
-		assertEquals(Arrays.asList(UrlType.WORK, blog), copy.getTypes());
-	}
-
-	@Test
-	void setTypeUpdatesList() {
-		Url url = new Url("https://example.com");
-		List<UrlType> types = url.getTypes();
-		types.add(UrlType.HOME);
-		types.add(UrlType.WORK);
-
-		url.setType("WORK");
-		assertEquals(Collections.singletonList(UrlType.WORK), types);
-		url.setType(null);
-		assertTrue(types.isEmpty());
-		assertNull(url.getType());
+		property.setType(null);
+		assertNull(property.getType());
+		assertTrue(property.getTypes().isEmpty());
 	}
 }

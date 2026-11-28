@@ -25,6 +25,7 @@ import ezvcard.parameter.AddressType;
 import ezvcard.parameter.EmailType;
 import ezvcard.parameter.Encoding;
 import ezvcard.parameter.TelephoneType;
+import ezvcard.parameter.UrlType;
 import ezvcard.parameter.VCardParameters;
 import ezvcard.property.Address;
 import ezvcard.property.Anniversary;
@@ -419,7 +420,7 @@ class JCardWriterTest {
 
 		vcard.setTimezone(new Timezone(ZoneOffset.ofHours(-5)));
 
-		vcard.addUrl("http://nomis80.org").setType("home");
+		vcard.addUrl("http://nomis80.org").setType(UrlType.HOME);
 		return vcard;
 	}
 
