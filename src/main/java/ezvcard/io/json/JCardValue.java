@@ -1,6 +1,5 @@
 package ezvcard.io.json;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -120,12 +119,9 @@ public class JCardValue {
 	 * @return the jCard value
 	 */
 	public static JCardValue structured(List<List<?>> values) {
-		List<JsonValue> array = new ArrayList<>(values.size());
-
-		for (List<?> list : values) {
+		List<JsonValue> array = values.stream().map(list -> {
 			if (list.isEmpty()) {
-				array.add(new JsonValue(""));
-				continue;
+				return new JsonValue("");
 			}
 
 			if (list.size() == 1) {
@@ -133,19 +129,16 @@ public class JCardValue {
 				if (value == null) {
 					value = "";
 				}
-				array.add(new JsonValue(value));
-				continue;
+				return new JsonValue(value);
 			}
 
 			//@formatter:off
-			List<JsonValue> subArray = list.stream()
+			return new JsonValue(list.stream()
 				.map(value -> (value == null) ? "" : value)
 				.map(JsonValue::new)
-			.collect(Collectors.toList());
+			.collect(Collectors.toList()));
 			//@formatter:on
-
-			array.add(new JsonValue(subArray));
-		}
+		}).collect(Collectors.toList());
 
 		return new JCardValue(new JsonValue(array));
 	}
@@ -168,19 +161,15 @@ public class JCardValue {
 		}
 
 		JsonValue first = values.get(0);
-		if (first.isNull()) {
-			return "";
-		}
-
-		Object obj = first.getValue();
-		if (obj != null) {
-			return obj.toString();
+		String firstStr = singleJsonValueToString(first);
+		if (firstStr != null) {
+			return firstStr;
 		}
 
 		//get the first element of the array
 		List<JsonValue> array = first.getArray();
 		if (array != null && !array.isEmpty()) {
-			obj = array.get(0).getValue();
+			Object obj = array.get(0).getValue();
 			if (obj != null) {
 				return obj.toString();
 			}
@@ -230,7 +219,7 @@ public class JCardValue {
 			//@formatter:off
 			return array.stream()
 				.map(this::fromArrayValue)
-				.filter(v -> v != null)
+				.filter(Objects::nonNull)
 			.collect(Collectors.toList());
 			//@formatter:on
 		}
@@ -249,9 +238,8 @@ public class JCardValue {
 			if (subArray != null) {
 				//@formatter:off
 				List<String> component = subArray.stream()
-					.map(jsonValue -> jsonValue.isNull() ? "" : jsonValue.getValue())
-					.filter(o -> o != null)
-					.map(Object::toString)
+					.map(JCardValue.this::singleJsonValueToString)
+					.filter(Objects::nonNull)
 				.collect(Collectors.toList());
 				//@formatter:on
 
@@ -279,24 +267,27 @@ public class JCardValue {
 	 * @return the values or empty list if not found
 	 */
 	public List<String> asMulti() {
-		if (values.isEmpty()) {
-			return Collections.emptyList();
+		//@formatter:off
+		return values.stream()
+			.map(this::singleJsonValueToString)
+			.filter(Objects::nonNull)
+		.collect(Collectors.toList());
+		//@formatter:on
+	}
+	
+	/**
+	 * Converts the JSON value to a string. Returns empty string if the value is
+	 * null, and returns null if the value is an array.
+	 * @param value the JSON value
+	 * @return the string value
+	 */
+	private String singleJsonValueToString(JsonValue value) {
+		if (value.isNull()) {
+			return "";
 		}
 
-		List<String> multi = new ArrayList<>(values.size());
-		for (JsonValue value : values) {
-			if (value.isNull()) {
-				multi.add("");
-				continue;
-			}
-
-			Object obj = value.getValue();
-			if (obj != null) {
-				multi.add(obj.toString());
-				continue;
-			}
-		}
-		return multi;
+		Object obj = value.getValue();
+		return (obj == null) ? null : obj.toString();
 	}
 
 	@Override
