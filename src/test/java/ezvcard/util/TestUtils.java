@@ -242,6 +242,7 @@ public class TestUtils {
 	 * @param expectedElements the elements that are expected to be in the
 	 * collection (order does not matter)
 	 */
+	@SafeVarargs
 	public static <T> void assertCollectionContains(Collection<T> actual, T... expectedElements) {
 		assertEquals(expectedElements.length, actual.size());
 
@@ -256,6 +257,7 @@ public class TestUtils {
 	 * @param actualSet the actual set
 	 * @param expectedElements the elements that are expected to be in the set
 	 */
+	@SafeVarargs
 	public static <T> void assertSetEquals(Set<T> actualSet, T... expectedElements) {
 		Set<T> expectedSet = new HashSet<>(expectedElements.length);
 		expectedSet.addAll(Arrays.asList(expectedElements));
@@ -357,6 +359,7 @@ public class TestUtils {
 		return new DefaultNodeMatcher(ElementSelectors.byName);
 	}
 
+	@SafeVarargs
 	public static <T> T[] each(T... t) {
 		return t;
 	}

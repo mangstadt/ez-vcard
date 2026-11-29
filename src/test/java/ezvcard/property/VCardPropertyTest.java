@@ -66,7 +66,6 @@ import ezvcard.parameter.VCardParameters;
  * @author Michael Angstadt
  */
 class VCardPropertyTest {
-	@SuppressWarnings("unchecked")
 	@Test
 	void validate_overrideable_method_called() {
 		VCardPropertyImpl property = spy(new VCardPropertyImpl());
