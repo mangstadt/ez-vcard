@@ -1,5 +1,7 @@
 package ezvcard.io;
 
+import java.io.Serializable;
+
 import ezvcard.Messages;
 
 /*
@@ -34,9 +36,9 @@ import ezvcard.Messages;
  * @author Michael Angstadt
  */
 public class CannotParseException extends RuntimeException {
-	private static final long serialVersionUID = -7230344536456543576L;
+	private static final long serialVersionUID = 2396187994231614878L;
 	private final Integer code;
-	private final Object[] args;
+	private final Serializable[] args;
 
 	public CannotParseException() {
 		this(null);
@@ -47,7 +49,7 @@ public class CannotParseException extends RuntimeException {
 	 * @param code the warning message code
 	 * @param args the warning message arguments
 	 */
-	public CannotParseException(int code, Object... args) {
+	public CannotParseException(int code, Serializable... args) {
 		this.code = code;
 		this.args = args;
 	}
@@ -72,12 +74,12 @@ public class CannotParseException extends RuntimeException {
 	 * Gets the warning message arguments.
 	 * @return the message arguments
 	 */
-	public Object[] getArgs() {
+	public Serializable[] getArgs() {
 		return args;
 	}
 
 	@Override
 	public String getMessage() {
-		return Messages.INSTANCE.getParseMessage(code, args);
+		return Messages.INSTANCE.getParseMessage(code, (Object[]) args);
 	}
 }
