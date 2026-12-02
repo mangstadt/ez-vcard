@@ -3,10 +3,6 @@ package ezvcard.util;
 import java.util.Collections;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.function.IntConsumer;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.IntStream;
 
 import ezvcard.Messages;
 
@@ -63,23 +59,7 @@ import ezvcard.Messages;
  * @author Michael Angstadt
  */
 public final class TelUri {
-	/**
-	 * The characters which are allowed to exist unencoded inside of a parameter
-	 * value.
-	 */
-	private static final boolean[] validParameterValueCharacters = new boolean[128];
-	static {
-		IntConsumer markAsValidCharacter = c -> validParameterValueCharacters[c] = true;
-		IntStream.rangeClosed('0', '9').forEach(markAsValidCharacter);
-		IntStream.rangeClosed('A', 'Z').forEach(markAsValidCharacter);
-		IntStream.rangeClosed('a', 'z').forEach(markAsValidCharacter);
-		"!$&'()*+-.:[]_~/".chars().forEach(markAsValidCharacter);
-	}
-
-	/**
-	 * Finds hex values in an encoded parameter value.
-	 */
-	private static final Pattern hexPattern = Pattern.compile("(?i)%([0-9a-f]{2})");
+	private static final String SCHEME = "tel:";
 
 	private static final String PARAM_EXTENSION = "ext";
 	private static final String PARAM_ISDN_SUBADDRESS = "isub";
@@ -107,17 +87,15 @@ public final class TelUri {
 	 */
 	public static TelUri parse(String uri) {
 		//URI format: tel:number;prop1=value1;prop2=value2
-
-		String scheme = "tel:";
-		if (uri.length() < scheme.length() || !uri.substring(0, scheme.length()).equalsIgnoreCase(scheme)) {
+		if (uri.length() < SCHEME.length() || !uri.substring(0, SCHEME.length()).equalsIgnoreCase(SCHEME)) {
 			//not a tel URI
-			throw Messages.INSTANCE.getIllegalArgumentException(18, scheme);
+			throw Messages.INSTANCE.getIllegalArgumentException(18, SCHEME);
 		}
 
 		Builder builder = new Builder();
 		ClearableStringBuilder buffer = new ClearableStringBuilder();
 		String paramName = null;
-		CharIterator it = new CharIterator(uri, scheme.length());
+		CharIterator it = new CharIterator(uri, SCHEME.length());
 		while (it.hasNext()) {
 			char c = it.next();
 
@@ -141,7 +119,7 @@ public final class TelUri {
 	}
 
 	private static void addParameter(String name, String value, Builder builder) {
-		value = decodeParameterValue(value);
+		value = StringUtils.decodeUriParameterValue(value);
 
 		if (PARAM_EXTENSION.equalsIgnoreCase(name)) {
 			builder.extension = value;
@@ -234,33 +212,21 @@ public final class TelUri {
 	 */
 	@Override
 	public String toString() {
-		StringBuilder sb = new StringBuilder("tel:");
-
-		sb.append(number);
+		UriParameterBuilder pb = UriParameterBuilder.tel();
 
 		if (extension != null) {
-			writeParameter(PARAM_EXTENSION, extension, sb);
+			pb.appendParameter(PARAM_EXTENSION, extension);
 		}
 		if (isdnSubaddress != null) {
-			writeParameter(PARAM_ISDN_SUBADDRESS, isdnSubaddress, sb);
+			pb.appendParameter(PARAM_ISDN_SUBADDRESS, isdnSubaddress);
 		}
 		if (phoneContext != null) {
-			writeParameter(PARAM_PHONE_CONTEXT, phoneContext, sb);
+			pb.appendParameter(PARAM_PHONE_CONTEXT, phoneContext);
 		}
 
-		parameters.forEach((name, value) -> writeParameter(name, value, sb));
+		parameters.forEach(pb::appendParameter);
 
-		return sb.toString();
-	}
-
-	/**
-	 * Writes a parameter to a string.
-	 * @param name the parameter name
-	 * @param value the parameter value
-	 * @param sb the string to write to
-	 */
-	private static void writeParameter(String name, String value, StringBuilder sb) {
-		sb.append(';').append(name).append('=').append(encodeParameterValue(value));
+		return SCHEME + number + pb;
 	}
 
 	@Override
@@ -279,58 +245,6 @@ public final class TelUri {
 		if (getClass() != obj.getClass()) return false;
 		TelUri other = (TelUri) obj;
 		return StringUtils.equalsIgnoreCase(extension, other.extension) && StringUtils.equalsIgnoreCase(isdnSubaddress, other.isdnSubaddress) && StringUtils.equalsIgnoreCase(number, other.number) && StringUtils.equalsIgnoreCase(parameters, other.parameters) && StringUtils.equalsIgnoreCase(phoneContext, other.phoneContext);
-	}
-
-	/**
-	 * Encodes a string for safe inclusion in a parameter value.
-	 * @param value the string to encode
-	 * @return the encoded value
-	 */
-	private static String encodeParameterValue(String value) {
-		StringBuilder sb = null;
-		CharIterator it = new CharIterator(value);
-		while (it.hasNext()) {
-			char c = it.next();
-			if (c < validParameterValueCharacters.length && validParameterValueCharacters[c]) {
-				if (sb != null) {
-					sb.append(c);
-				}
-			} else {
-				if (sb == null) {
-					sb = new StringBuilder(value.length() * 2);
-					sb.append(value, 0, it.index());
-				}
-				String hex = Integer.toString(c, 16);
-				sb.append('%').append(hex);
-			}
-		}
-		return (sb == null) ? value : sb.toString();
-	}
-
-	/**
-	 * Decodes escaped characters in a parameter value.
-	 * @param value the parameter value
-	 * @return the decoded value
-	 */
-	private static String decodeParameterValue(String value) {
-		Matcher m = hexPattern.matcher(value);
-		StringBuffer sb = null;
-
-		while (m.find()) {
-			if (sb == null) {
-				sb = new StringBuffer(value.length());
-			}
-
-			int hex = Integer.parseInt(m.group(1), 16);
-			m.appendReplacement(sb, Character.toString((char) hex));
-		}
-
-		if (sb == null) {
-			return value;
-		}
-
-		m.appendTail(sb);
-		return sb.toString();
 	}
 
 	public static class Builder {

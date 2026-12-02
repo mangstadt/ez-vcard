@@ -5,10 +5,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.IntConsumer;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.IntStream;
 
 import ezvcard.Messages;
 
@@ -72,19 +68,6 @@ public final class GeoUri {
 
 	private static final String SCHEME = "geo:";
 
-	/**
-	 * The characters which are allowed to exist un-encoded inside of a
-	 * parameter value.
-	 */
-	private static final boolean[] validParameterValueCharacters = new boolean[128];
-	static {
-		IntConsumer markAsValidCharacter = c -> validParameterValueCharacters[c] = true;
-		IntStream.rangeClosed('0', '9').forEach(markAsValidCharacter);
-		IntStream.rangeClosed('A', 'Z').forEach(markAsValidCharacter);
-		IntStream.rangeClosed('a', 'z').forEach(markAsValidCharacter);
-		"!$&'()*+-.:[]_~".chars().forEach(markAsValidCharacter);
-	}
-
 	private static final String PARAM_CRS = "crs";
 	private static final String PARAM_UNCERTAINTY = "u";
 
@@ -115,8 +98,6 @@ public final class GeoUri {
 	}
 
 	private static class Parser {
-		private static final Pattern hexPattern = Pattern.compile("(?i)%([0-9a-f]{2})");
-
 		private final String uri;
 		private final CharIterator it;
 		private final Builder builder;
@@ -218,7 +199,7 @@ public final class GeoUri {
 		}
 
 		private void addParameter(String name, String value) {
-			value = decodeParameterValue(value);
+			value = StringUtils.decodeUriParameterValue(value);
 
 			if (PARAM_CRS.equalsIgnoreCase(name)) {
 				builder.crs = value;
@@ -248,32 +229,6 @@ public final class GeoUri {
 			}
 
 			addParameter(paramName, s);
-		}
-
-		/**
-		 * Decodes escaped characters in a parameter value.
-		 * @param value the parameter value
-		 * @return the decoded value
-		 */
-		private String decodeParameterValue(String value) {
-			Matcher m = hexPattern.matcher(value);
-			StringBuffer sb = null;
-
-			while (m.find()) {
-				if (sb == null) {
-					sb = new StringBuffer(value.length());
-				}
-
-				int hex = Integer.parseInt(m.group(1), 16);
-				m.appendReplacement(sb, Character.toString((char) hex));
-			}
-
-			if (sb == null) {
-				return value;
-			}
-
-			m.appendTail(sb);
-			return sb.toString();
 		}
 	}
 
@@ -381,61 +336,22 @@ public final class GeoUri {
 				sb.append(coordC);
 			}
 
+			UriParameterBuilder pb = UriParameterBuilder.geo();
+
 			//if the CRS is WGS-84, then it doesn't have to be displayed
 			if (crs != null && !crs.equalsIgnoreCase(CRS_WGS84)) {
-				writeParameter(PARAM_CRS, crs);
+				pb.appendParameter(PARAM_CRS, crs);
 			}
 
 			if (uncertainty != null) {
-				writeParameter(PARAM_UNCERTAINTY, formatter.format(uncertainty));
+				pb.appendParameter(PARAM_UNCERTAINTY, formatter.format(uncertainty));
 			}
 
-			parameters.forEach(this::writeParameter);
+			parameters.forEach(pb::appendParameter);
+
+			sb.append(pb);
 
 			return sb.toString();
-		}
-
-		/**
-		 * Writes a parameter to a string.
-		 * @param name the parameter name
-		 * @param value the parameter value
-		 * @param sb the string to write to
-		 */
-		private void writeParameter(String name, String value) {
-			sb.append(';').append(name).append('=').append(encodeParameterValue(value));
-		}
-
-		/**
-		 * Encodes a string for safe inclusion in a parameter value.
-		 * @param value the string to encode
-		 * @return the encoded value
-		 */
-		private String encodeParameterValue(String value) {
-			StringBuilder encodedValue = null;
-			CharIterator it = new CharIterator(value);
-
-			while (it.hasNext()) {
-				char c = it.next();
-				if (c < validParameterValueCharacters.length && validParameterValueCharacters[c]) {
-					if (encodedValue != null) {
-						encodedValue.append(c);
-					}
-				} else {
-					if (encodedValue == null) {
-						encodedValue = new StringBuilder(value.length() * 2);
-						encodedValue.append(value, 0, it.index());
-					}
-					String hex = Integer.toString(c, 16);
-					encodedValue.append('%');
-					if (hex.length() == 1) {
-						//pad to two hex digits so the escape can be parsed back (e.g. tab => "%09", not "%9")
-						encodedValue.append('0');
-					}
-					encodedValue.append(hex);
-				}
-			}
-
-			return (encodedValue == null) ? value : encodedValue.toString();
 		}
 	}
 

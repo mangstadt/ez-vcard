@@ -3,6 +3,7 @@ package ezvcard.util;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
@@ -151,5 +152,16 @@ class StringUtilsTest {
 		String actual = StringUtils.encodeBase64(data);
 		String expected = "dGVzdA==";
 		assertEquals(expected, actual);
+	}
+
+	@Test
+	void decodeUriParameterValue() {
+		assertEquals("foo\tbar", StringUtils.decodeUriParameterValue("foo%09bar"));
+	}
+
+	@Test
+	void decodeUriParameterValue_no_change() {
+		String input = "foobar";
+		assertSame(input, StringUtils.decodeUriParameterValue(input));
 	}
 }

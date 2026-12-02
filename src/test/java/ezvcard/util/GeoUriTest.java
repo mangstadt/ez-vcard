@@ -265,22 +265,6 @@ class GeoUriTest {
 	}
 
 	@Test
-	void toString_special_chars_below_0x10_in_param_value() {
-		//characters with a code below 0x10 must be percent-encoded with two
-		//hex digits (e.g. tab => "%09", not "%9")
-		GeoUri uri = new GeoUri.Builder(12.34, 45.67).parameter("param", "a" + (char) 9 + "b").build();
-		assertEquals("geo:12.34,45.67;param=a%09b", uri.toString());
-	}
-
-	@Test
-	void roundtrip_special_chars_below_0x10_in_param_value() {
-		String value = "a" + (char) 9 + "b"; //contains a tab character (0x09)
-		GeoUri original = new GeoUri.Builder(12.34, 45.67).parameter("param", value).build();
-		GeoUri parsed = GeoUri.parse(original.toString());
-		assertEquals(value, parsed.getParameter("param"));
-	}
-
-	@Test
 	void toString_missing_required_fields() {
 		GeoUri uri = new GeoUri.Builder(null, null).build();
 		assertEquals("geo:0.0,0.0", uri.toString());

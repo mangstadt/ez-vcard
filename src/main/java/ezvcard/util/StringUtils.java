@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -189,6 +191,30 @@ public final class StringUtils {
 	 */
 	public static String encodeBase64(byte[] data) {
 		return Base64.getEncoder().encodeToString(data);
+	}
+
+	private static final Pattern hexPattern = Pattern.compile("(?i)%([0-9a-f]{2})");
+
+	/**
+	 * Decodes escaped characters in a URI parameter value.
+	 * @param value the parameter value
+	 * @return the decoded value
+	 */
+	public static String decodeUriParameterValue(String value) {
+		Matcher m = hexPattern.matcher(value);
+		StringBuffer sb = null;
+
+		while (m.find()) {
+			if (sb == null) {
+				sb = new StringBuffer(value.length());
+			}
+
+			String hex = m.group(1);
+			char c = (char) Integer.parseInt(hex, 16);
+			m.appendReplacement(sb, Character.toString(c));
+		}
+
+		return (sb == null) ? value : m.appendTail(sb).toString();
 	}
 
 	private StringUtils() {
