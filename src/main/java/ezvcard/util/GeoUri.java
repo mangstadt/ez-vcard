@@ -426,7 +426,12 @@ public final class GeoUri {
 						encodedValue.append(value, 0, it.index());
 					}
 					String hex = Integer.toString(c, 16);
-					encodedValue.append('%').append(hex);
+					encodedValue.append('%');
+					if (hex.length() == 1) {
+						//pad to two hex digits so the escape can be parsed back (e.g. tab => "%09", not "%9")
+						encodedValue.append('0');
+					}
+					encodedValue.append(hex);
 				}
 			}
 
