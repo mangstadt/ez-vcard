@@ -137,7 +137,7 @@ import ezvcard.util.XmlUtils;
 */
 //@formatter:on
 public class XCardDocument {
-	private final VCardVersion version4 = VCardVersion.V4_0; //xCard only supports 4.0
+	private static final VCardVersion version4 = VCardVersion.V4_0; //xCard only supports 4.0
 	private final Document document;
 	private Element vcardsRootElement;
 

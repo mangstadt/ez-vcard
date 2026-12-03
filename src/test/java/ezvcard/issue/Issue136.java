@@ -19,7 +19,7 @@ import ezvcard.property.VCardProperty;
  * @author Michael Angstadt
  * @see "https://github.com/mangstadt/ez-vcard/issues/136"
  */
-public class Issue136 {
+class Issue136 {
 	@Test
 	void test() throws Exception {
 		String vcardStr = //@formatter:off

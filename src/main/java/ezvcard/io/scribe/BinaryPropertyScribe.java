@@ -54,7 +54,7 @@ import ezvcard.util.DataUri;
  * @param <U> the media type class
  */
 public abstract class BinaryPropertyScribe<T extends BinaryProperty<U>, U extends MediaTypeParameter> extends VCardPropertyScribe<T> {
-	public BinaryPropertyScribe(Class<T> clazz, String propertyName) {
+	protected BinaryPropertyScribe(Class<T> clazz, String propertyName) {
 		super(clazz, propertyName);
 	}
 

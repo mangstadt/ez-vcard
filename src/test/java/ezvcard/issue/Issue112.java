@@ -12,7 +12,7 @@ import ezvcard.VCardVersion;
  * @author Michael Angstadt
  * @see "https://github.com/mangstadt/ez-vcard/issues/112"
  */
-public class Issue112 {
+class Issue112 {
 	@Test
 	void test() {
 		String vcardStr = //@formatter:off

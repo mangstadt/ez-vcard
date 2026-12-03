@@ -25,7 +25,7 @@ import ezvcard.property.VCardProperty;
  * @see "https://github.com/mangstadt/ez-vcard/issues/119"
  */
 @SuppressWarnings({ "rawtypes", "unchecked" })
-public class Issue119 {
+class Issue119 {
 	@Test
 	void faq_code_sample() {
 		VCard vcard = new VCard();

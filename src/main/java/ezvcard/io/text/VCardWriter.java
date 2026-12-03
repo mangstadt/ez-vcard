@@ -359,7 +359,7 @@ public class VCardWriter extends StreamWriter implements Flushable {
 
 			handleValueParameter(property, scribe, parameters);
 			handleLabelParameter(property, parameters);
-			handleQuotedPrintableEncodingParameter(property, parameters);
+			handleQuotedPrintableEncodingParameter(parameters);
 
 			writer.writeProperty(property.getGroup(), scribe.getPropertyName().toUpperCase(), new VObjectParameters(parameters.get().getMap()), value);
 
@@ -462,10 +462,9 @@ public class VCardWriter extends StreamWriter implements Flushable {
 	/**
 	 * Disables quoted-printable encoding on the given property if the target
 	 * vCard version does not support this encoding scheme.
-	 * @param property the property
 	 * @param parameters the property parameters
 	 */
-	private void handleQuotedPrintableEncodingParameter(VCardProperty property, CopyOnModify<VCardParameters> parameters) {
+	private void handleQuotedPrintableEncodingParameter(CopyOnModify<VCardParameters> parameters) {
 		if (targetVersion == VCardVersion.V2_1) {
 			return;
 		}

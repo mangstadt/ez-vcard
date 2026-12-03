@@ -4,7 +4,6 @@ import java.io.IOException;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.BeanProperty;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.SerializerProvider;
@@ -63,7 +62,7 @@ public class JCardSerializer extends StdSerializer<VCard> implements ContextualS
 	}
 
 	@Override
-	public void serialize(VCard value, JsonGenerator gen, SerializerProvider serializers) throws IOException, JsonProcessingException {
+	public void serialize(VCard value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
 		@SuppressWarnings("resource")
 		JCardWriter writer = new JCardWriter(gen);
 		writer.setAddProdId(isAddProdId());

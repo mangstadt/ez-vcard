@@ -125,7 +125,7 @@ class XmlUtilsTest {
 	}
 
 	@Test
-	void toDocument_invalid_xml() throws Exception {
+	void toDocument_invalid_xml() {
 		String xml = "not-xml";
 		assertThrows(SAXException.class, () -> XmlUtils.toDocument(xml));
 	}
@@ -155,7 +155,6 @@ class XmlUtilsTest {
 		assertEquals(2, elements.size());
 		assertEquals("child1", elements.get(0).getLocalName());
 		assertEquals("child2", elements.get(1).getLocalName());
-		document = XmlUtils.toDocument(xml);
 
 		document = XmlUtils.toDocument("<root />");
 		elements = XmlUtils.toElementList(document.getFirstChild().getChildNodes());

@@ -80,7 +80,7 @@ public abstract class SimplePropertyScribe<T extends VCardProperty> extends VCar
 			return _parseValue(value);
 		}
 
-		throw super.missingXmlElements(dataType);
+		throw missingXmlElements(dataType);
 	}
 
 	@Override

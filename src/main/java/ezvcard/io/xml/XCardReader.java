@@ -102,7 +102,7 @@ import ezvcard.util.XmlUtils;
  * @see <a href="http://tools.ietf.org/html/rfc6351">RFC 6351</a>
  */
 public class XCardReader extends StreamReader {
-	private final VCardVersion version = VCardVersion.V4_0;
+	private static final VCardVersion version = VCardVersion.V4_0;
 	private final String NS = version.getXmlNamespace();
 
 	private final Source source;

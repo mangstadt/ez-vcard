@@ -15,7 +15,7 @@ import ezvcard.property.Photo;
  * @author Michael Angstadt
  * @see "https://github.com/mangstadt/ez-vcard/issues/160"
  */
-public class Issue160 {
+class Issue160 {
 	@Test
 	void test() {
 		String vcardStr = //@formatter:off

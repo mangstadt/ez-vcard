@@ -73,8 +73,8 @@ import ezvcard.util.Utf8Streams;
  * @see <a href="http://tools.ietf.org/html/rfc7095">RFC 7095</a>
  */
 public class JCardWriter extends StreamWriter implements Flushable {
+	private static final VCardVersion targetVersion = VCardVersion.V4_0;
 	private final JCardRawWriter writer;
-	private final VCardVersion targetVersion = VCardVersion.V4_0;
 	private JsonGenerator generator = null;
 
 	/**

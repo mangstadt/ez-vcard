@@ -35,7 +35,6 @@ import ezvcard.parameter.VCardParameters;
 import ezvcard.property.Address;
 import ezvcard.property.Label;
 import ezvcard.property.VCardProperty;
-import ezvcard.util.IOUtils;
 import ezvcard.util.StringUtils;
 import ezvcard.util.Utf8Streams;
 
@@ -344,12 +343,12 @@ public class VCardReader extends StreamReader {
 				property = scribe.parseText(value, dataType, parameters, context);
 				warnings.addAll(context.getWarnings());
 			} catch (SkipMeException e) {
-				handleSkippedProperty(name, lineNumber, e);
+				handleSkippedProperty(e);
 				return null;
 			} catch (CannotParseException e) {
-				property = handleUnparseableProperty(name, parameters, value, dataType, lineNumber, version, e);
+				property = handleUnparseableProperty(name, parameters, value, dataType, e);
 			} catch (EmbeddedVCardException e) {
-				handledEmbeddedVCard(name, value, lineNumber, e);
+				handledEmbeddedVCard(value, e);
 				property = e.getProperty();
 			}
 
@@ -373,7 +372,7 @@ public class VCardReader extends StreamReader {
 			return property;
 		}
 
-		private void handleSkippedProperty(LaciToken propertyName, int lineNumber, SkipMeException e) {
+		private void handleSkippedProperty(SkipMeException e) {
 			//@formatter:off
 			warnings.add(new ParseWarning.Builder(context)
 				.message(22, e.getMessage())
@@ -382,7 +381,7 @@ public class VCardReader extends StreamReader {
 			//@formatter:on
 		}
 
-		private VCardProperty handleUnparseableProperty(LaciToken name, VCardParameters parameters, String value, VCardDataType dataType, int lineNumber, VCardVersion version, CannotParseException e) {
+		private VCardProperty handleUnparseableProperty(LaciToken name, VCardParameters parameters, String value, VCardDataType dataType, CannotParseException e) {
 			//@formatter:off
 			warnings.add(new ParseWarning.Builder(context)
 				.message(e)
@@ -394,7 +393,7 @@ public class VCardReader extends StreamReader {
 			return scribe.parseText(value, dataType, parameters, null);
 		}
 
-		private void handledEmbeddedVCard(LaciToken name, String value, int lineNumber, EmbeddedVCardException exception) {
+		private void handledEmbeddedVCard(String value, EmbeddedVCardException exception) {
 			/*
 			 * If the property does not have a value, a nested vCard is expected
 			 * to be next (2.1 style).
@@ -415,8 +414,8 @@ public class VCardReader extends StreamReader {
 			agentReader.setDefaultQuotedPrintableCharset(getDefaultQuotedPrintableCharset());
 			agentReader.setScribeIndex(index);
 
-			try {
-				VCard nestedVCard = agentReader.readNext();
+			try (VCardReader r = agentReader){
+				VCard nestedVCard = r.readNext();
 				if (nestedVCard != null) {
 					exception.injectVCard(nestedVCard);
 				}
@@ -424,7 +423,6 @@ public class VCardReader extends StreamReader {
 				//shouldn't be thrown because we're reading from a string
 			} finally {
 				warnings.addAll(agentReader.getWarnings());
-				IOUtils.closeQuietly(agentReader);
 			}
 		}
 

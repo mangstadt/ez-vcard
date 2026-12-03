@@ -42,7 +42,6 @@ import ezvcard.property.Url;
 import ezvcard.property.VCardProperty;
 import ezvcard.util.Gobble;
 import ezvcard.util.HtmlUtils;
-import ezvcard.util.IOUtils;
 
 /*
  Copyright (c) 2012-2026, Michael Angstadt
@@ -383,11 +382,10 @@ public class HCardParser extends StreamReader {
 	private VCard parseEmbeddedVCard(Element element) {
 		embeddedVCards.add(element);
 		HCardParser embeddedReader = new HCardParser(element, pageUrl);
-		try {
-			return embeddedReader.readNext();
+		try (HCardParser r = embeddedReader) {
+			return r.readNext();
 		} finally {
 			warnings.addAll(embeddedReader.getWarnings());
-			IOUtils.closeQuietly(embeddedReader);
 		}
 	}
 

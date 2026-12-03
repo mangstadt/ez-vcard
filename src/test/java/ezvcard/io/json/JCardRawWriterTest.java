@@ -240,6 +240,7 @@ class JCardRawWriterTest {
 	void empty() throws Throwable {
 		StringWriter sw = new StringWriter();
 		try (JCardRawWriter writer = new JCardRawWriter(sw, false)) {
+			//do nothing
 		}
 
 		String actual = sw.toString();

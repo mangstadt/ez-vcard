@@ -214,6 +214,7 @@ class JCardWriterTest {
 	void write_no_vcards() throws Throwable {
 		StringWriter sw = new StringWriter();
 		try (JCardWriter writer = new JCardWriter(sw)) {
+			//do nothing
 		}
 		assertEquals("", sw.toString());
 	}
@@ -425,27 +426,18 @@ class JCardWriterTest {
 	}
 
 	public static void assertExample(String actual, String exampleFileName) throws IOException {
-		Filter filter = new Filter() {
-			public String filter(String json) {
-				//replace "date-and-or-time" data types with the data types ez-vcard uses
-				//ez-vcard avoids the use of "date-and-or-time"
-				json = json.replaceAll("\"bday\",\\{\\},\"date-and-or-time\"", "\"bday\",{},\"date\"");
-				json = json.replaceAll("\"anniversary\",\\{\\},\"date-and-or-time\"", "\"anniversary\",{},\"date-time\"");
-				return json;
-			}
-		};
-
 		String expected = new Gobble(JCardWriterTest.class.getResourceAsStream(exampleFileName)).asString();
+
 		expected = expected.replaceAll("\\s", "");
-		if (filter != null) {
-			expected = filter.filter(expected);
-		}
+
+		/*
+		 * Replace "date-and-or-time" data types with the data types ez-vcard
+		 * uses. ez-vcard avoids the use of "date-and-or-time"
+		 */
+		expected = expected.replaceAll("\"bday\",\\{\\},\"date-and-or-time\"", "\"bday\",{},\"date\"");
+		expected = expected.replaceAll("\"anniversary\",\\{\\},\"date-and-or-time\"", "\"anniversary\",{},\"date-time\"");
 
 		assertEquals(expected, actual);
-	}
-
-	private interface Filter {
-		String filter(String json);
 	}
 
 	private static class TestProperty extends VCardProperty {

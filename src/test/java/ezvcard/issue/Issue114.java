@@ -15,7 +15,7 @@ import ezvcard.io.chain.ChainingTextWriter;
  * @author Michael Angstadt
  * @see "https://github.com/mangstadt/ez-vcard/issues/114"
  */
-public class Issue114 {
+class Issue114 {
 	@Test
 	void test() throws Exception {
 		VCard vcard;

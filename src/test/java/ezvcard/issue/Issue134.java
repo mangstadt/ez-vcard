@@ -18,7 +18,7 @@ import ezvcard.property.RawProperty;
  * @author Michael Angstadt
  * @see "https://github.com/mangstadt/ez-vcard/issues/134"
  */
-public class Issue134 {
+class Issue134 {
 	@Test
 	void test_2_1() {
 		String vcardStr = //@formatter:off

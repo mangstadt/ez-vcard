@@ -769,11 +769,11 @@ class XCardWriterTest {
 		assertExample(vcard, "rfc6351-example.xml");
 	}
 
-	private void assertOutput(String expected) throws SAXException, IOException {
+	private void assertOutput(String expected) throws SAXException {
 		assertOutput(XmlUtils.toDocument(expected));
 	}
 
-	private void assertOutput(Document expected) throws SAXException, IOException {
+	private void assertOutput(Document expected) throws SAXException {
 		String actual = sw.toString();
 		assertXMLEqual(expected, XmlUtils.toDocument(actual));
 	}

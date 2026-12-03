@@ -45,7 +45,7 @@ import ezvcard.util.CopyOnModify;
  * @author Michael Angstadt
  */
 abstract class XCardWriterBase extends StreamWriter {
-	protected final VCardVersion targetVersion = VCardVersion.V4_0; //xCard only supports 4.0
+	protected static final VCardVersion targetVersion = VCardVersion.V4_0; //xCard only supports 4.0
 
 	/**
 	 * Defines the names (data types) of the XML elements that are used to hold
