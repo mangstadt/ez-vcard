@@ -186,6 +186,11 @@ class PartialDateTest {
 	}
 
 	@Test
+	void parse_T() {
+		assertThrows(IllegalArgumentException.class, () -> PartialDate.parse("T"));
+	}
+
+	@Test
 	void parse_invalid() {
 		assertThrows(IllegalArgumentException.class, () -> PartialDate.parse("invalid"));
 	}

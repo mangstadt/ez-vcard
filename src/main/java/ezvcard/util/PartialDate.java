@@ -162,7 +162,9 @@ public final class PartialDate {
 
 			Builder builder = new Builder();
 			boolean success;
-			if (afterT == null) {
+			if (beforeT == null && afterT == null) {
+				success = false;
+			} else if (afterT == null) {
 				//date OR time
 				success = parseDate(beforeT, builder) || parseTime(beforeT, builder);
 			} else if (beforeT == null) {
