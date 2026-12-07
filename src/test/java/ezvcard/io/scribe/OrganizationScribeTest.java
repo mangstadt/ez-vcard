@@ -91,7 +91,8 @@ class OrganizationScribeTest {
 	void parseXml() {
 		sensei.assertParseXml("<text>one,two;three</text>").run(withOneValue);
 		sensei.assertParseXml("<text>one,two;three</text><text>four</text>").run(withMultipleValues);
-		sensei.assertParseXml("").cannotParse(0);
+		sensei.assertParseXml("<text/>").run(empty);
+		sensei.assertParseXml("").run(empty);
 	}
 
 	@Test

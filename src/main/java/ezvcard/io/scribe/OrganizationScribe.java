@@ -78,13 +78,9 @@ public class OrganizationScribe extends VCardPropertyScribe<Organization> {
 	@Override
 	protected Organization _parseXml(XCardElement element, VCardParameters parameters, ParseContext context) {
 		List<String> values = element.all(VCardDataType.TEXT);
-		if (!values.isEmpty()) {
-			Organization property = new Organization();
-			property.getValues().addAll(values);
-			return property;
-		}
-
-		throw missingXmlElements(VCardDataType.TEXT);
+		Organization property = new Organization();
+		property.getValues().addAll(values);
+		return property;
 	}
 
 	@Override

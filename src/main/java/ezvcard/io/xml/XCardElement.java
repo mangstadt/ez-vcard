@@ -4,7 +4,9 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -75,40 +77,43 @@ public class XCardElement {
 	}
 
 	/**
-	 * Gets the first value with one of the given data types.
+	 * Gets the value of the first child element with one of the given data
+	 * types.
 	 * @param dataTypes the data type(s) to look for (null signifies the
 	 * "unknown" data type)
 	 * @return the value or null if not found
 	 */
 	public String first(VCardDataType... dataTypes) {
 		//@formatter:off
-		String[] names = Arrays.stream(dataTypes)
+		return Arrays.stream(dataTypes)
 			.map(XCardElement::toLocalName)
-		.toArray(len -> new String[len]);
-		//@formatter:on
-
-		return first(names);
-	}
-
-	/**
-	 * Gets the value of the first child element with one of the given names.
-	 * @param names the possible names of the element
-	 * @return the element's text or null if not found
-	 */
-	public String first(String... names) {
-		List<String> localNamesList = Arrays.asList(names);
-
-		//@formatter:off
-		return children().stream()
-			.filter(child -> localNamesList.contains(child.getLocalName()))
-			.filter(child -> namespace.equals(child.getNamespaceURI()))
-			.map(Element::getTextContent)
+			.map(this::first)
+			.filter(Objects::nonNull)
 		.findFirst().orElse(null);
 		//@formatter:on
 	}
 
 	/**
-	 * Gets all the values of a given data type.
+	 * Gets the value of the first child element with the given name. If there
+	 * is only one value element and that element's value is empty, null is
+	 * returned.
+	 * @param name the name of the element
+	 * @return the value or null if not found
+	 */
+	public String first(String name) {
+		/*
+		 * Do not use "Stream.findFirst" here. While a single empty element is
+		 * considered a null value, multiple empty elements should be considered
+		 * to be two "empty string" values. We need to retrieve the entire list
+		 * of elements to determine this.
+		 */
+		List<String> values = all(name);
+		return values.isEmpty() ? null : values.get(0);
+	}
+
+	/**
+	 * Gets all the values of a given data type. If there is only one child
+	 * element and that element's value is empty, an empty list is returned.
 	 * @param dataType the data type to look for
 	 * @return the values
 	 */
@@ -118,19 +123,32 @@ public class XCardElement {
 	}
 
 	/**
-	 * Gets the value of all non-empty child elements that have the given name.
+	 * Gets the value of all child elements that have the given name. If there
+	 * is only one child element and that element's value is empty, an empty
+	 * list is returned.
 	 * @param localName the element name
 	 * @return the values of the child elements
 	 */
 	public List<String> all(String localName) {
 		//@formatter:off
-		return children().stream()
+		List<String> values = children()
 			.filter(child -> localName.equals(child.getLocalName()))
 			.filter(child -> namespace.equals(child.getNamespaceURI()))
 			.map(Element::getTextContent)
-			.filter(text -> !text.isEmpty())
 		.collect(Collectors.toList());
 		//@formatter:on
+
+		/*
+		 * xCard's Relax NG schema requires each property to have one-or-more
+		 * value elements. Therefore, a single empty element is treated as
+		 * "null" or "empty list" instead of "empty string" or
+		 * "list with one empty string".
+		 */
+		if (values.size() == 1 && values.get(0).isEmpty()) {
+			return Collections.emptyList();
+		}
+
+		return values;
 	}
 
 	/**
@@ -158,19 +176,22 @@ public class XCardElement {
 	}
 
 	/**
-	 * Adds multiple child elements, each with the same name.
+	 * Adds multiple child elements, each with the same name. If the given value
+	 * list is empty, a single empty child element will be appended.
 	 * @param name the name for all the child elements
 	 * @param values the values of each child element
 	 * @return the created elements
 	 */
 	public List<Element> append(String name, Collection<String> values) {
-		if (values.isEmpty()) {
-			Element element = append(name, (String) null);
-			return Collections.singletonList(element);
-		}
+		/*
+		 * xCard's Relax NG schema requires each property to have one-or-more
+		 * value elements. Therefore, a single empty value element is written if
+		 * a property does not have any values.
+		 */
+		Collection<String> list = values.isEmpty() ? Arrays.asList((String) null) : values;
 
 		//@formatter:off
-		return values.stream()
+		return list.stream()
 			.map(value -> append(name, value))
 		.collect(Collectors.toList());
 		//@formatter:on
@@ -204,8 +225,8 @@ public class XCardElement {
 	 * Gets the child elements of the XML element.
 	 * @return the child elements
 	 */
-	private List<Element> children() {
-		return XmlUtils.toElementList(element.getChildNodes());
+	private Stream<Element> children() {
+		return XmlUtils.toElementStream(element.getChildNodes());
 	}
 
 	/**
@@ -219,7 +240,7 @@ public class XCardElement {
 		String elementNamespace = version.getXmlNamespace();
 
 		//@formatter:off
-		return children().stream()
+		return children()
 			.filter(child -> elementNamespace.equals(child.getNamespaceURI()))
 			.map(child -> {
 				VCardDataType dataType = toDataType(child.getLocalName());

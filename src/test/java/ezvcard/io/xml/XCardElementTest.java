@@ -79,6 +79,12 @@ class XCardElementTest {
 	@Test
 	void first_empty() {
 		XCardElement xcardElement = build("<prop><one>1</one><two></two></prop>");
+		assertNull(xcardElement.first("two"));
+	}
+
+	@Test
+	void first_two_empty_elements() {
+		XCardElement xcardElement = build("<prop><one>1</one><two></two><two>a</two></prop>");
 		assertEquals("", xcardElement.first("two"));
 	}
 
@@ -90,9 +96,15 @@ class XCardElementTest {
 
 	@Test
 	void first_multiple_names() {
-		XCardElement xcardElement = build("<prop><one>1</one><two>2</two><three>3</three></prop>");
-		assertEquals("2", xcardElement.first("two", "three"));
-		assertEquals("2", xcardElement.first("three", "two"));
+		XCardElement xcardElement = build("<prop><one>1</one><text>2</text><integer>3</integer></prop>");
+		assertEquals("2", xcardElement.first(VCardDataType.TEXT, VCardDataType.INTEGER));
+		assertEquals("3", xcardElement.first(VCardDataType.INTEGER, VCardDataType.TEXT));
+	}
+
+	@Test
+	void first_multiple_names_empty_element() {
+		XCardElement xcardElement = build("<prop><one>1</one><text/><integer>3</integer></prop>");
+		assertEquals("3", xcardElement.first(VCardDataType.TEXT, VCardDataType.INTEGER));
 	}
 
 	@Test
@@ -104,7 +116,19 @@ class XCardElementTest {
 	@Test
 	void all() {
 		XCardElement xcardElement = build("<prop><one>1</one><two>2</two><two /><three>3</three><two>2-2</two></prop>");
-		assertEquals(Arrays.asList("2", "2-2"), xcardElement.all("two"));
+		assertEquals(Arrays.asList("2", "", "2-2"), xcardElement.all("two"));
+	}
+
+	@Test
+	void all_single_empty_element() {
+		XCardElement xcardElement = build("<prop><one>1</one><two /><three>3</three></prop>");
+		assertEquals(Arrays.asList(), xcardElement.all("two"));
+	}
+
+	@Test
+	void all_multiple_empty_elements() {
+		XCardElement xcardElement = build("<prop><one>1</one><two /><two>a</two><three>3</three></prop>");
+		assertEquals(Arrays.asList("", "a"), xcardElement.all("two"));
 	}
 
 	@Test
@@ -120,7 +144,7 @@ class XCardElementTest {
 	}
 
 	@Test
-	void all_none() {
+	void all_element_missing() {
 		XCardElement xcardElement = build("<prop><one>1</one><two>2</two></prop>");
 		assertTrue(xcardElement.all("three").isEmpty());
 	}
@@ -177,6 +201,27 @@ class XCardElementTest {
 
 		assertFalse(it.hasNext());
 	}
+	
+	@Test
+	void append_data_type() {
+		XCardElement xcardElement = build("<prop><one>1</one></prop>");
+		Element appendedElement = xcardElement.append(VCardDataType.INTEGER, "2");
+		assertEquals("integer", appendedElement.getLocalName());
+		assertEquals(VCardVersion.V4_0.getXmlNamespace(), appendedElement.getNamespaceURI());
+		assertEquals("2", appendedElement.getTextContent());
+
+		Iterator<Element> it = XmlUtils.toElementStream(xcardElement.element().getChildNodes()).iterator();
+
+		Element element = it.next();
+		assertEquals("one", element.getLocalName());
+		assertEquals(VCardVersion.V4_0.getXmlNamespace(), element.getNamespaceURI());
+		assertEquals("1", element.getTextContent());
+
+		element = it.next();
+		assertEquals(appendedElement, element);
+
+		assertFalse(it.hasNext());
+	}
 
 	@Test
 	void append_multiple() {
@@ -198,6 +243,22 @@ class XCardElementTest {
 		assertEquals("number", element.getLocalName());
 		assertEquals(VCardVersion.V4_0.getXmlNamespace(), element.getNamespaceURI());
 		assertEquals("3", element.getTextContent());
+
+		assertFalse(it.hasNext());
+
+		assertEquals(XmlUtils.toElementList(xcardElement.element().getChildNodes()), elements);
+	}
+
+	@Test
+	void append_multiple_empty_list() {
+		XCardElement xcardElement = build("<prop />");
+		List<Element> elements = xcardElement.append("number", Arrays.asList());
+		Iterator<Element> it = elements.iterator();
+
+		Element element = it.next();
+		assertEquals("number", element.getLocalName());
+		assertEquals(VCardVersion.V4_0.getXmlNamespace(), element.getNamespaceURI());
+		assertEquals("", element.getTextContent());
 
 		assertFalse(it.hasNext());
 

@@ -104,6 +104,30 @@ public class JsonValue {
 		return isNull;
 	}
 
+	/**
+	 * Determines if the value is a single value.
+	 * @return true if it's a single value, false if it.
+	 */
+	public boolean isValue() {
+		return value != null;
+	}
+
+	/**
+	 * Determines if the value is an array.
+	 * @return true if it's an array, false if not
+	 */
+	public boolean isArray() {
+		return array != null;
+	}
+
+	/**
+	 * Determines if the value is an object.
+	 * @return true if it's an object, false if not
+	 */
+	public boolean isObject() {
+		return object != null;
+	}
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(array, isNull, object, value);

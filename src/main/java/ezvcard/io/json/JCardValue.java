@@ -161,9 +161,8 @@ public class JCardValue {
 		}
 
 		JsonValue first = values.get(0);
-		String firstStr = singleJsonValueToString(first);
-		if (firstStr != null) {
-			return firstStr;
+		if (isNullOrSingleValue(first)) {
+			return singleJsonValueToString(first);
 		}
 
 		//get the first element of the array
@@ -218,8 +217,8 @@ public class JCardValue {
 		private List<List<String>> fromArray(List<JsonValue> array) {
 			//@formatter:off
 			return array.stream()
+				.filter(value -> !value.isObject())
 				.map(this::fromArrayValue)
-				.filter(Objects::nonNull)
 			.collect(Collectors.toList());
 			//@formatter:on
 		}
@@ -234,22 +233,17 @@ public class JCardValue {
 				return fromValue(obj);
 			}
 
-			List<JsonValue> subArray = value.getArray();
-			if (subArray != null) {
-				//@formatter:off
-				List<String> component = subArray.stream()
-					.map(JCardValue.this::singleJsonValueToString)
-					.filter(Objects::nonNull)
-				.collect(Collectors.toList());
-				//@formatter:on
+			//@formatter:off
+			List<String> component = value.getArray().stream()
+				.filter(JCardValue.this::isNullOrSingleValue)
+				.map(JCardValue.this::singleJsonValueToString)
+			.collect(Collectors.toList());
+			//@formatter:on
 
-				if (component.size() == 1 && component.get(0).isEmpty()) {
-					return Collections.emptyList();
-				}
-				return component;
+			if (component.size() == 1 && component.get(0).isEmpty()) {
+				return Collections.emptyList();
 			}
-
-			return null;
+			return component;
 		}
 
 		private List<String> fromNull() {
@@ -263,31 +257,33 @@ public class JCardValue {
 	}
 
 	/**
-	 * Gets the value of a multi-valued property (such as {@link Categories} ).
-	 * @return the values or empty list if not found
+	 * Gets the value of a multi-valued property (such as {@link Categories}).
+	 * @return the values or empty list if none of the values are null or single
+	 * values
 	 */
 	public List<String> asMulti() {
 		//@formatter:off
 		return values.stream()
+			.filter(this::isNullOrSingleValue)
 			.map(this::singleJsonValueToString)
-			.filter(Objects::nonNull)
 		.collect(Collectors.toList());
 		//@formatter:on
 	}
-	
+
+	private boolean isNullOrSingleValue(JsonValue value) {
+		return value.isNull() || value.isValue();
+	}
+
 	/**
-	 * Converts the JSON value to a string. Returns empty string if the value is
-	 * null, and returns null if the value is an array.
+	 * Returns the string version of the JSON value if it's a single value and
+	 * an empty string for all other value types.
 	 * @param value the JSON value
-	 * @return the string value
+	 * @return the string value of the single value, or empty string if it's not
+	 * a single value
 	 */
 	private String singleJsonValueToString(JsonValue value) {
-		if (value.isNull()) {
-			return "";
-		}
-
 		Object obj = value.getValue();
-		return (obj == null) ? null : obj.toString();
+		return (obj == null) ? "" : obj.toString();
 	}
 
 	@Override

@@ -128,7 +128,10 @@ public class StructuredNameScribe extends VCardPropertyScribe<StructuredName> {
 
 	@Override
 	protected void _writeXml(StructuredName property, XCardElement parent) {
-		parent.append("surname", property.getFamily()); //the XML element still needs to be printed if value == null
+		/*
+		 * The XML element must always be added, even if a field has no values.
+		 */
+		parent.append("surname", property.getFamily());
 		parent.append("given", property.getGiven());
 		parent.append("additional", property.getAdditionalNames());
 		parent.append("prefix", property.getPrefixes());
@@ -139,8 +142,8 @@ public class StructuredNameScribe extends VCardPropertyScribe<StructuredName> {
 	protected StructuredName _parseXml(XCardElement element, VCardParameters parameters, ParseContext context) {
 		StructuredName property = new StructuredName();
 
-		property.setFamily(s(element.first("surname")));
-		property.setGiven(s(element.first("given")));
+		property.setFamily(element.first("surname"));
+		property.setGiven(element.first("given"));
 		property.getAdditionalNames().addAll(element.all("additional"));
 		property.getPrefixes().addAll(element.all("prefix"));
 		property.getSuffixes().addAll(element.all("suffix"));
@@ -148,7 +151,7 @@ public class StructuredNameScribe extends VCardPropertyScribe<StructuredName> {
 		return property;
 	}
 
-	private static String s(String value) {
+	private static String nullIfEmpty(String value) {
 		return (value == null || value.isEmpty()) ? null : value;
 	}
 
@@ -156,8 +159,8 @@ public class StructuredNameScribe extends VCardPropertyScribe<StructuredName> {
 	protected StructuredName _parseHtml(HCardElement element, ParseContext context) {
 		StructuredName property = new StructuredName();
 
-		property.setFamily(s(element.firstValue("family-name")));
-		property.setGiven(s(element.firstValue("given-name")));
+		property.setFamily(nullIfEmpty(element.firstValue("family-name")));
+		property.setGiven(nullIfEmpty(element.firstValue("given-name")));
 		property.getAdditionalNames().addAll(element.allValues("additional-name"));
 		property.getPrefixes().addAll(element.allValues("honorific-prefix"));
 		property.getSuffixes().addAll(element.allValues("honorific-suffix"));

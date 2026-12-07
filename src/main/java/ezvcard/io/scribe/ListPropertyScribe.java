@@ -1,5 +1,6 @@
 package ezvcard.io.scribe;
 
+import java.util.Collections;
 import java.util.List;
 
 import com.github.mangstadt.vinnie.io.VObjectPropertyValues;
@@ -72,11 +73,7 @@ public abstract class ListPropertyScribe<T extends TextListProperty> extends VCa
 	@Override
 	protected T _parseXml(XCardElement element, VCardParameters parameters, ParseContext context) {
 		List<String> values = element.all(VCardDataType.TEXT);
-		if (!values.isEmpty()) {
-			return parse(values);
-		}
-
-		throw missingXmlElements(VCardDataType.TEXT);
+		return parse(values);
 	}
 
 	@Override
@@ -92,6 +89,9 @@ public abstract class ListPropertyScribe<T extends TextListProperty> extends VCa
 	@Override
 	protected T _parseJson(JCardValue value, VCardDataType dataType, VCardParameters parameters, ParseContext context) {
 		List<String> values = value.asMulti();
+		if (values.size() == 1 && values.get(0).isEmpty()) {
+			values = Collections.emptyList();
+		}
 		return parse(values);
 	}
 

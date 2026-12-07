@@ -129,7 +129,10 @@ public class AddressScribe extends VCardPropertyScribe<Address> {
 
 	@Override
 	protected void _writeXml(Address property, XCardElement parent) {
-		parent.append("pobox", property.getPoBoxes()); //Note: The XML element must always be added, even if the value is null
+		/*
+		 * The XML element must always be added, even if a field has no values.
+		 */
+		parent.append("pobox", property.getPoBoxes()); 
 		parent.append("ext", property.getExtendedAddresses());
 		parent.append("street", property.getStreetAddresses());
 		parent.append("locality", property.getLocalities());
@@ -141,18 +144,14 @@ public class AddressScribe extends VCardPropertyScribe<Address> {
 	@Override
 	protected Address _parseXml(XCardElement element, VCardParameters parameters, ParseContext context) {
 		Address property = new Address();
-		property.getPoBoxes().addAll(sanitizeXml(element, "pobox"));
-		property.getExtendedAddresses().addAll(sanitizeXml(element, "ext"));
-		property.getStreetAddresses().addAll(sanitizeXml(element, "street"));
-		property.getLocalities().addAll(sanitizeXml(element, "locality"));
-		property.getRegions().addAll(sanitizeXml(element, "region"));
-		property.getPostalCodes().addAll(sanitizeXml(element, "code"));
-		property.getCountries().addAll(sanitizeXml(element, "country"));
+		property.getPoBoxes().addAll(element.all("pobox"));
+		property.getExtendedAddresses().addAll(element.all("ext"));
+		property.getStreetAddresses().addAll(element.all("street"));
+		property.getLocalities().addAll(element.all("locality"));
+		property.getRegions().addAll(element.all("region"));
+		property.getPostalCodes().addAll(element.all("code"));
+		property.getCountries().addAll(element.all("country"));
 		return property;
-	}
-
-	private List<String> sanitizeXml(XCardElement element, String name) {
-		return element.all(name);
 	}
 
 	@Override
