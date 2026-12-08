@@ -160,6 +160,13 @@ class StringUtilsTest {
 	}
 
 	@Test
+	void decodeUriParameterValue_regex_replacement_chars() {
+		assertEquals("a\\b", StringUtils.decodeUriParameterValue("a%5cb"));
+		assertEquals("a$b", StringUtils.decodeUriParameterValue("a%24b"));
+		assertEquals("$1", StringUtils.decodeUriParameterValue("%241"));
+	}
+
+	@Test
 	void decodeUriParameterValue_no_change() {
 		String input = "foobar";
 		assertSame(input, StringUtils.decodeUriParameterValue(input));

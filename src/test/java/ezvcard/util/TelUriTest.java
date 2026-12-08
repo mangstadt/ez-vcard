@@ -144,6 +144,18 @@ class TelUriTest {
 	}
 
 	@Test
+	void parse_decode_backslash_and_dollar_in_param_value() {
+		TelUri uri = TelUri.parse("tel:+1-212-555-0101;param=a%5cb%24c");
+		assertEquals("a\\b$c", uri.getParameter("param"));
+	}
+
+	@Test
+	void toString_parse_round_trip_backslash_in_param_value() {
+		TelUri uri = new TelUri.Builder("+1-212-555-0101").parameter("param", "a\\b").build();
+		assertEquals(uri, TelUri.parse(uri.toString()));
+	}
+
+	@Test
 	void parse_empty() {
 		TelUri uri = TelUri.parse("tel:");
 		assertEquals("", uri.getNumber());

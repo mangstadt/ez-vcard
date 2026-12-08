@@ -211,7 +211,7 @@ public final class StringUtils {
 
 			String hex = m.group(1);
 			char c = (char) Integer.parseInt(hex, 16);
-			m.appendReplacement(sb, Character.toString(c));
+			m.appendReplacement(sb, Matcher.quoteReplacement(Character.toString(c)));
 		}
 
 		return (sb == null) ? value : m.appendTail(sb).toString();
