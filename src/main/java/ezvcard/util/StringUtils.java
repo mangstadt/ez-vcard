@@ -211,7 +211,14 @@ public final class StringUtils {
 
 			String hex = m.group(1);
 			char c = (char) Integer.parseInt(hex, 16);
-			m.appendReplacement(sb, Character.toString(c));
+
+			/*
+			 * Escape special regex characters like backslashes and dollar
+			 * signs.
+			 */
+			String replacement = Matcher.quoteReplacement(Character.toString(c));
+
+			m.appendReplacement(sb, replacement);
 		}
 
 		return (sb == null) ? value : m.appendTail(sb).toString();
