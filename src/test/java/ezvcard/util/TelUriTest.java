@@ -134,13 +134,13 @@ class TelUriTest {
 	}
 
 	@Test
-	void parse_decode_special_chars_in_param_value() {
-		TelUri uri = TelUri.parse("tel:+1-212-555-0101;param=with%20%3d%20special%20&%20chars");
+	void parse_decode_special_chars_in_param_name_andvalue() {
+		TelUri uri = TelUri.parse("tel:+1-212-555-0101;par%20am=with%20%3d%20special%20&%20chars");
 		assertEquals("+1-212-555-0101", uri.getNumber());
 		assertNull(uri.getExtension());
 		assertNull(uri.getPhoneContext());
 		assertNull(uri.getIsdnSubaddress());
-		assertEquals("with = special & chars", uri.getParameter("param"));
+		assertEquals("with = special & chars", uri.getParameter("par am"));
 	}
 
 	@Test

@@ -119,6 +119,7 @@ public final class TelUri {
 	}
 
 	private static void addParameter(String name, String value, Builder builder) {
+		name = StringUtils.decodeUriParameterValue(name);
 		value = StringUtils.decodeUriParameterValue(value);
 
 		if (PARAM_EXTENSION.equalsIgnoreCase(name)) {

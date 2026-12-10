@@ -199,6 +199,7 @@ public final class GeoUri {
 		}
 
 		private void addParameter(String name, String value) {
+			name = StringUtils.decodeUriParameterValue(name);
 			value = StringUtils.decodeUriParameterValue(value);
 
 			if (PARAM_CRS.equalsIgnoreCase(name)) {

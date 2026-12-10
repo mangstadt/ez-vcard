@@ -162,11 +162,11 @@ class GeoUriTest {
 	}
 
 	@Test
-	void parse_decode_special_chars_in_param_value() {
-		GeoUri uri = GeoUri.parse("geo:12.34,56.78;param=with%20%3d%20special%20&%20chars");
+	void parse_decode_special_chars_in_param_name_and_value() {
+		GeoUri uri = GeoUri.parse("geo:12.34,56.78;par%20am=with%20%3d%20special%20&%20chars");
 		assertEquals(12.34, uri.getCoordA(), 0.01);
 		assertEquals(56.78, uri.getCoordB(), 0.01);
-		assertEquals("with = special & chars", uri.getParameter("param"));
+		assertEquals("with = special & chars", uri.getParameter("par am"));
 	}
 
 	@Test
