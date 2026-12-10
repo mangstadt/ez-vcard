@@ -372,6 +372,10 @@ public abstract class BinaryPropertyScribe<T extends BinaryProperty<U>, U extend
 			throw new CannotParseException(41, e.getMessage());
 		}
 
+		if (uri.getData() == null) {
+			throw new CannotParseException(42);
+		}
+
 		U contentType = _mediaTypeFromMediaTypeParameter(uri.getContentType());
 		return _newInstance(uri.getData(), contentType);
 	}

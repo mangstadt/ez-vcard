@@ -65,6 +65,7 @@ class BinaryPropertyScribeTest {
 	private final String dataUri = new DataUri("image/jpeg", data).toString();
 	private final String dataUriInvalid = dataUri + "a";
 	private final String dataUriNoContentType = new DataUri("application/octet-stream", data).toString();
+	private final String dataUriTextData = new DataUri("", "text").toString();
 
 	private final BinaryPropertyImpl withUrl = new BinaryPropertyImpl();
 	{
@@ -228,6 +229,9 @@ class BinaryPropertyScribeTest {
 			//with MEDIATYPE (parameter should be ignored)
 			sensei.assertParseText(dataUri).versions(version).param("MEDIATYPE", "image/png").run(hasData(data, ImageType.JPEG));
 		}
+
+		//data URI contains non-binary data
+		sensei.assertParseText(dataUriTextData).cannotParse(42);
 	}
 
 	@Test
@@ -258,6 +262,9 @@ class BinaryPropertyScribeTest {
 
 		//invalid URI
 		sensei.assertParseXml("<uri>" + dataUriInvalid + "</uri>").cannotParse(41);
+
+		//data URI contains non-binary data
+		sensei.assertParseXml("<uri>" + dataUriTextData + "</uri>").cannotParse(42);
 	}
 
 	@Test
@@ -283,6 +290,9 @@ class BinaryPropertyScribeTest {
 
 		//without type
 		sensei.assertParseHtml("<object data=\"" + dataUri + "\" />").run(hasData(data, ImageType.JPEG));
+
+		//data URI contains non-binary data
+		sensei.assertParseHtml("<object data=\"" + dataUriTextData + "\" />").cannotParse(42);
 	}
 
 	@Test
@@ -315,6 +325,9 @@ class BinaryPropertyScribeTest {
 
 		//invalid data URI
 		sensei.assertParseJson(dataUriInvalid).cannotParse(41);
+
+		//data URI contains non-binary data
+		sensei.assertParseJson(dataUriTextData).cannotParse(42);
 	}
 
 	private static class BinaryPropertyScribeImpl extends BinaryPropertyScribe<BinaryPropertyImpl, ImageType> {

@@ -163,6 +163,13 @@ class DataUriTest {
 	void parse_bad_charset() {
 		assertThrows(IllegalArgumentException.class, () -> DataUri.parse("data:text/plain;charset=foobar;base64," + dataBase64));
 	}
+	
+	@Test
+	void parse_missing_content_type_and_base64() {
+		DataUri expected = new DataUri("", "text");
+		DataUri actual = DataUri.parse("data:,text");
+		assertEquals(expected, actual);
+	}
 
 	@Test
 	void hasDataScheme() {
