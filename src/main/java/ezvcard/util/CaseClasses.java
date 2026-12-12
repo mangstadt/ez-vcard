@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /*
@@ -140,12 +141,7 @@ public abstract class CaseClasses<T, V> {
 	 */
 	public T find(V value) {
 		checkInit();
-
-		//@formatter:off
-		return preDefined.stream()
-			.filter(obj -> matches(obj, value))
-		.findFirst().orElse(null);
-		//@formatter:on
+		return findFirst(preDefined, value).orElse(null);
 	}
 
 	/**
@@ -161,16 +157,16 @@ public abstract class CaseClasses<T, V> {
 		}
 
 		synchronized (runtimeDefined) {
-			//@formatter:off
-			return runtimeDefined.stream()
-				.filter(obj -> matches(obj, value))
-			.findFirst().orElseGet(() -> {
+			return findFirst(runtimeDefined, value).orElseGet(() -> {
 				T created = create(value);
 				runtimeDefined.add(created);
 				return created;
 			});
-			//@formatter:on
 		}
+	}
+
+	private Optional<T> findFirst(Collection<T> collection, V value) {
+		return collection.stream().filter(obj -> matches(obj, value)).findFirst();
 	}
 
 	/**
