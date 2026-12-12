@@ -63,6 +63,6 @@ public class VCardParameterCaseClasses<T extends VCardParameter> extends CaseCla
 
 	@Override
 	protected boolean matches(T object, String value) {
-		return object.getValue().equalsIgnoreCase(value);
+		return object.matches(value);
 	}
 }

@@ -47,6 +47,12 @@ public class VCardParameter {
 	protected final String value;
 
 	/**
+	 * True if the letter casing of the value was preserved, false if it was
+	 * normalized.
+	 */
+	protected final boolean preserveCase;
+
+	/**
 	 * Creates a new parameter.
 	 * @param value the value
 	 */
@@ -57,11 +63,12 @@ public class VCardParameter {
 	/**
 	 * Creates a new parameter.
 	 * @param value the value
-	 * @param preserveCase true to preserve the case of the value, false convert
-	 * it to lower-case
+	 * @param preserveCase true to preserve the letter casing of the value,
+	 * false convert it to lower-case
 	 */
 	protected VCardParameter(String value, boolean preserveCase) {
 		this.value = (value == null || preserveCase) ? value : value.toLowerCase(Locale.ROOT);
+		this.preserveCase = preserveCase;
 	}
 
 	/**
@@ -108,6 +115,31 @@ public class VCardParameter {
 		return SupportedVersionsHelper.isSupportedBy(version, this);
 	}
 
+	/**
+	 * Determines if the given string matches this value.
+	 * @param value the string
+	 * @return true if it matches, false if not
+	 */
+	public boolean matches(String value) {
+		if (this.value == null && value == null) {
+			return true;
+		}
+		if (this.value == null || value == null) {
+			return false;
+		}
+
+		if (preserveCase) {
+			return this.value.equalsIgnoreCase(value);
+		}
+
+		/*
+		 * If the parameter value was normalized, the comparison value must also
+		 * be normalized to address certain edge cases.
+		 */
+		value = value.toLowerCase(Locale.ROOT);
+		return this.value.equals(value);
+	}
+
 	@Override
 	public String toString() {
 		return value;
@@ -115,7 +147,7 @@ public class VCardParameter {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(value);
+		return Objects.hash(Boolean.valueOf(preserveCase), value);
 	}
 
 	@Override
@@ -124,6 +156,6 @@ public class VCardParameter {
 		if (obj == null) return false;
 		if (getClass() != obj.getClass()) return false;
 		VCardParameter other = (VCardParameter) obj;
-		return Objects.equals(value, other.value);
+		return preserveCase == other.preserveCase && Objects.equals(value, other.value);
 	}
 }

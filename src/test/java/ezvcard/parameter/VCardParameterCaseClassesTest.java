@@ -58,6 +58,13 @@ class VCardParameterCaseClassesTest {
 		assertSame(Pet.CAT, caseClasses.find("cAt"));
 		assertNull(caseClasses.find("gerbil"));
 	}
+	
+	@Test
+	public void get_token_whose_lower_case_is_longer() {
+		//"İ".toLowerCase(Locale.ROOT) is "i̇" (2 chars)
+		Pet a = caseClasses.get("x-İ");
+		assertSame(a, caseClasses.get("x-İ"));
+	}
 
 	public static class Pet extends VCardParameter {
 		public static final Pet CAT = new Pet("cat");
