@@ -83,7 +83,6 @@ import ezvcard.property.VCardProperty;
 import ezvcard.property.Xml;
 import ezvcard.util.ListMultimap;
 import ezvcard.util.StringUtils;
-import freemarker.template.TemplateException;
 
 /*
  Copyright (c) 2012-2026, Michael Angstadt
@@ -336,8 +335,16 @@ public class VCard implements Iterable<VCardProperty> {
 	public String writeHtml() {
 		try {
 			return Ezvcard.writeHtml(this).go();
-		} catch (TemplateException e) {
-			//should never be thrown because we are using the default HTML template
+		} catch (Exception e) {
+			/*
+			 * Do not catch TemplateException. If the optional freemarker
+			 * dependency is excluded, importing TemplateException into this
+			 * class causes a NoClassDefFoundError to be thrown when this class
+			 * is accessed in any way.
+			 * 
+			 * TemplateException should never be thrown because we are using the
+			 * default HTML template
+			 */
 			throw new RuntimeException(e);
 		}
 	}
@@ -361,8 +368,18 @@ public class VCard implements Iterable<VCardProperty> {
 	public void writeHtml(Path file) throws IOException {
 		try {
 			Ezvcard.writeHtml(this).go(file);
-		} catch (TemplateException e) {
-			//should never be thrown because we are using the default HTML template
+		} catch (IOException e) {
+			throw e;
+		} catch (Exception e) {
+			/*
+			 * Do not catch TemplateException. If the optional freemarker
+			 * dependency is excluded, importing TemplateException into this
+			 * class causes a NoClassDefFoundError to be thrown when this class
+			 * is accessed in any way.
+			 * 
+			 * TemplateException should never be thrown because we are using the
+			 * default HTML template
+			 */
 			throw new RuntimeException(e);
 		}
 	}
@@ -386,8 +403,18 @@ public class VCard implements Iterable<VCardProperty> {
 	public void writeHtml(OutputStream out) throws IOException {
 		try {
 			Ezvcard.writeHtml(this).go(out);
-		} catch (TemplateException e) {
-			//should never be thrown because we are using the default HTML template
+		} catch (IOException e) {
+			throw e;
+		} catch (Exception e) {
+			/*
+			 * Do not catch TemplateException. If the optional freemarker
+			 * dependency is excluded, importing TemplateException into this
+			 * class causes a NoClassDefFoundError to be thrown when this class
+			 * is accessed in any way.
+			 * 
+			 * TemplateException should never be thrown because we are using the
+			 * default HTML template
+			 */
 			throw new RuntimeException(e);
 		}
 	}
@@ -408,8 +435,18 @@ public class VCard implements Iterable<VCardProperty> {
 	public void writeHtml(Writer writer) throws IOException {
 		try {
 			Ezvcard.writeHtml(this).go(writer);
-		} catch (TemplateException e) {
-			//should never be thrown because we are using the default HTML template
+		} catch (IOException e) {
+			throw e;
+		} catch (Exception e) {
+			/*
+			 * Do not catch TemplateException. If the optional freemarker
+			 * dependency is excluded, importing TemplateException into this
+			 * class causes a NoClassDefFoundError to be thrown when this class
+			 * is accessed in any way.
+			 * 
+			 * TemplateException should never be thrown because we are using the
+			 * default HTML template
+			 */
 			throw new RuntimeException(e);
 		}
 	}
