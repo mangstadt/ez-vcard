@@ -272,14 +272,14 @@ public class TimezoneScribe extends VCardPropertyScribe<Timezone> {
 			//e.g. "-05:00"
 			try {
 				return new Timezone(parse(value));
-			} catch (IllegalArgumentException e) {
+			} catch (DateTimeException e) {
 				throw new CannotParseException(19);
 			}
 		case V3_0:
 		case V4_0:
 			try {
 				return new Timezone(parse(value));
-			} catch (IllegalArgumentException e) {
+			} catch (DateTimeException e) {
 				if (dataType == VCardDataType.UTC_OFFSET) {
 					context.addWarning(20);
 				}
@@ -300,9 +300,9 @@ public class TimezoneScribe extends VCardPropertyScribe<Timezone> {
 	 * </p>
 	 * @param text the text to parse (e.g. "-0500")
 	 * @return the parsed UTC offset
-	 * @throws IllegalArgumentException if the text cannot be parsed
+	 * @throws DateTimeException if the text cannot be parsed
 	 */
-	private ZoneOffset parse(String text) {
+	private ZoneOffset parse(String text) throws DateTimeException {
 		int i = 0;
 		char sign = text.charAt(i);
 		boolean negative = false;
@@ -319,7 +319,7 @@ public class TimezoneScribe extends VCardPropertyScribe<Timezone> {
 			maxLength++;
 		}
 		if (text.length() > maxLength) {
-			throw Messages.INSTANCE.getIllegalArgumentException(40, text);
+			throw wrongFormatException(text);
 		}
 
 		String hourStr;
@@ -344,7 +344,7 @@ public class TimezoneScribe extends VCardPropertyScribe<Timezone> {
 			hour = Integer.parseInt(hourStr);
 			minute = (minuteStr == null) ? 0 : Integer.parseInt(minuteStr);
 		} catch (NumberFormatException e) {
-			throw Messages.INSTANCE.getIllegalArgumentException(40, text);
+			throw wrongFormatException(text);
 		}
 
 		if (negative) {
@@ -353,5 +353,10 @@ public class TimezoneScribe extends VCardPropertyScribe<Timezone> {
 		}
 
 		return ZoneOffset.ofHoursMinutes(hour, minute);
+	}
+
+	private DateTimeException wrongFormatException(String text) {
+		String message = Messages.INSTANCE.getExceptionMessage(40, text);
+		return new DateTimeException(message);
 	}
 }
