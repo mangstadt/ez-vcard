@@ -112,7 +112,11 @@ public class UriParameterBuilder {
 
 	private void encode(String value) {
 		value.chars().forEach(c -> {
-			if (allowedCharacters.get(c)) {
+			if (c > 255 || allowedCharacters.get(c)) {
+				/*
+				 * Characters with more than two hex digits should not be
+				 * encoded.
+				 */
 				sb.append((char) c);
 			} else {
 				String hex = Integer.toString(c, 16);

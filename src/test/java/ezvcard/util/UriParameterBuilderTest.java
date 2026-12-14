@@ -82,6 +82,14 @@ class UriParameterBuilderTest {
 		assertEquals(";foo=bar/", tel.toString());
 	}
 
+	@Test
+	void more_than_2_hex_digits() {
+		each(builder -> {
+			builder.appendParameter("fooů", "barů");
+			assertEquals(";fooů=barů", builder.toString());
+		});
+	}
+
 	private void each(Consumer<UriParameterBuilder> action) {
 		Stream.of(UriParameterBuilder.geo(), UriParameterBuilder.tel()).forEach(action);
 	}
