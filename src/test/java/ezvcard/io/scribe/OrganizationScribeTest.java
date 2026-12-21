@@ -55,6 +55,15 @@ class OrganizationScribeTest {
 		withMultipleValues.getValues().add("four");
 	}
 
+	/**
+	 * If an org unit is specified without an org name.
+	 */
+	private final Organization withEmptyFirstValue = new Organization();
+	{
+		withEmptyFirstValue.getValues().add("");
+		withEmptyFirstValue.getValues().add("one");
+	}
+
 	private final Organization empty = new Organization();
 
 	@Test
@@ -63,6 +72,7 @@ class OrganizationScribeTest {
 		sensei.assertWriteText(withOneValue).versions(V3_0, V4_0).run("one\\,two\\;three");
 		sensei.assertWriteText(withMultipleValues).versions(V2_1).run("one,two\\;three;four");
 		sensei.assertWriteText(withMultipleValues).versions(V3_0, V4_0).run("one\\,two\\;three;four");
+		sensei.assertWriteText(withEmptyFirstValue).run(";one");
 		sensei.assertWriteText(empty).run("");
 	}
 
@@ -70,6 +80,7 @@ class OrganizationScribeTest {
 	void writeXml() {
 		sensei.assertWriteXml(withOneValue).run("<text>one,two;three</text>");
 		sensei.assertWriteXml(withMultipleValues).run("<text>one,two;three</text><text>four</text>");
+		sensei.assertWriteXml(withEmptyFirstValue).run("<text/><text>one</text>");
 		sensei.assertWriteXml(empty).run("<text/>");
 	}
 
@@ -77,6 +88,7 @@ class OrganizationScribeTest {
 	void writeJson() {
 		sensei.assertWriteJson(withOneValue).run("one,two;three");
 		sensei.assertWriteJson(withMultipleValues).run(JCardValue.structured("one,two;three", "four"));
+		sensei.assertWriteJson(withEmptyFirstValue).run(JCardValue.structured("", "one"));
 		sensei.assertWriteJson(empty).run("");
 	}
 
@@ -84,6 +96,7 @@ class OrganizationScribeTest {
 	void parseText() {
 		sensei.assertParseText("one\\,two\\;three").run(withOneValue);
 		sensei.assertParseText("one\\,two\\;three;four").run(withMultipleValues);
+		sensei.assertParseText(";one").run(withEmptyFirstValue);
 		sensei.assertParseText("").run(empty);
 	}
 
@@ -91,6 +104,7 @@ class OrganizationScribeTest {
 	void parseXml() {
 		sensei.assertParseXml("<text>one,two;three</text>").run(withOneValue);
 		sensei.assertParseXml("<text>one,two;three</text><text>four</text>").run(withMultipleValues);
+		sensei.assertParseXml("<text/><text>one</text>").run(withEmptyFirstValue);
 		sensei.assertParseXml("<text/>").run(empty);
 		sensei.assertParseXml("").run(empty);
 	}
@@ -111,13 +125,11 @@ class OrganizationScribeTest {
 		"</div>"
 		).run(withOneValue);
 		
-		Organization withUnit = new Organization(withMultipleValues);
-		withUnit.getValues().remove(0);
 		sensei.assertParseHtml(
 		"<div>" +
-			"<span class=\"organization-unit\">four</span>" +
+			"<span class=\"organization-unit\">one</span>" +
 		"</div>"
-		).run(withUnit);
+		).run(withEmptyFirstValue);
 		
 		Organization withTextContent = new Organization();
 		withTextContent.getValues().add("name");
@@ -137,6 +149,7 @@ class OrganizationScribeTest {
 		sensei.assertParseJson("one,two;three").run(withOneValue);
 		sensei.assertParseJson(JCardValue.structured("one,two;three")).run(withOneValue);
 		sensei.assertParseJson(JCardValue.structured("one,two;three", "four")).run(withMultipleValues);
+		sensei.assertParseJson(JCardValue.structured("", "one")).run(withEmptyFirstValue);
 		sensei.assertParseJson("").run(empty);
 	}
 }

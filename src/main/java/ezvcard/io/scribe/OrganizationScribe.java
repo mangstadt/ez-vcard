@@ -1,5 +1,6 @@
 package ezvcard.io.scribe;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.github.mangstadt.vinnie.io.VObjectPropertyValues;
@@ -88,13 +89,18 @@ public class OrganizationScribe extends VCardPropertyScribe<Organization> {
 		Organization property = new Organization();
 
 		String orgName = element.firstValue("organization-name");
-		if (orgName != null) {
-			property.getValues().add(orgName);
-		}
-
 		String orgUnit = element.firstValue("organization-unit");
-		if (orgUnit != null) {
+
+		if (orgName == null && orgUnit != null) {
+			property.getValues().add("");
 			property.getValues().add(orgUnit);
+		} else {
+			if (orgName != null) {
+				property.getValues().add(orgName);
+			}
+			if (orgUnit != null) {
+				property.getValues().add(orgUnit);
+			}
 		}
 
 		if (property.getValues().isEmpty()) {
@@ -126,11 +132,19 @@ public class OrganizationScribe extends VCardPropertyScribe<Organization> {
 		Organization property = new Organization();
 
 		StructuredValueIterator it = new StructuredValueIterator(value.asStructured());
+		List<String> values = new ArrayList<>();
 		while (it.hasNext()) {
 			String next = it.nextValue();
-			if (next != null) {
-				property.getValues().add(next);
+			if (next == null) {
+				next = "";
 			}
+			values.add(next);
+		}
+
+		if (values.size() == 1 && values.get(0).isEmpty()) {
+			//add nothing
+		} else {
+			property.getValues().addAll(values);
 		}
 
 		return property;
