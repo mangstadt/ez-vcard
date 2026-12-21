@@ -156,7 +156,7 @@ class JCardReaderTest {
 	}
 
 	@Test
-	void invalid_version() throws Exception {
+	void unsupported_version_number() throws Exception {
 		//@formatter:off
 		VCardAsserter asserter = readJson(
 		"[\"vcard\"," +
@@ -168,6 +168,39 @@ class JCardReaderTest {
 		);
 
 		asserter.next(V4_0); //should still set the version to 4.0
+
+		asserter.rawProperty("version")
+			.dataType(VCardDataType.TEXT)
+			.value("3.0")
+		.noMore();
+
+		asserter.simpleProperty(FormattedName.class)
+			.value("John Doe")
+		.noMore();
+
+		asserter.warnings(30);
+		asserter.done();
+		//@formatter:on
+	}
+	
+	@Test
+	void invalid_version_value() throws Exception {
+		//@formatter:off
+		VCardAsserter asserter = readJson(
+		"[\"vcard\"," +
+			"[" +
+				"[\"version\", {}, \"text\", \"shoes\"]," +
+				"[\"fn\", {}, \"text\", \"John Doe\"]" +
+			"]" +
+		"]"
+		);
+
+		asserter.next(V4_0); //should still set the version to 4.0
+
+		asserter.rawProperty("version")
+			.dataType(VCardDataType.TEXT)
+			.value("shoes")
+		.noMore();
 
 		asserter.simpleProperty(FormattedName.class)
 			.value("John Doe")

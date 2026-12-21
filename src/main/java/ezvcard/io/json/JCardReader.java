@@ -157,19 +157,23 @@ public class JCardReader extends StreamReader {
 			context.setPropertyName(propertyName);
 
 			if (VERSION.equals(propertyName)) {
-				//don't unmarshal "version" because we don't treat it as a property
 				versionFound = true;
 
+				/*
+				 * Do not unmarshal the "version" property if it has a valid
+				 * value. The only valid value is "4.0".
+				 */
 				VCardVersion version = VCardVersion.valueOfByStr(value.asSingle());
-				if (version != VCardVersion.V4_0) {
-					//@formatter:off
-					warnings.add(new ParseWarning.Builder(context)
-						.message(30)
-						.build()
-					);
-					//@formatter:on
+				if (version == VCardVersion.V4_0) {
+					return;
 				}
-				return;
+
+				//@formatter:off
+				warnings.add(new ParseWarning.Builder(context)
+					.message(30)
+					.build()
+				);
+				//@formatter:on
 			}
 
 			VCardPropertyScribe<? extends VCardProperty> scribe = index.getPropertyScribe(propertyName);
