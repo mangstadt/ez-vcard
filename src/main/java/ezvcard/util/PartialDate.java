@@ -76,6 +76,7 @@ public final class PartialDate {
 	private static final int SECOND = 5;
 	private static final int OFFSET_HOUR = 6;
 	private static final int OFFSET_MINUTE = 7;
+	private static final int OFFSET_UTC = -1;
 
 	//@formatter:off
 	private static final Format[] dateFormats = new Format[] {
@@ -90,16 +91,16 @@ public final class PartialDate {
 
 	private static final Format[] timeFormats;
 	static {
-		String offsetRegex = "(([-+]\\d{1,2}):?(\\d{2})?)?";
+		String offsetRegex = "(?:(Z)|([-+]\\d{1,2}):?(\\d{2})?)?";
 
 		//@formatter:off
 		timeFormats = new Format[] {
-			new Format("(\\d{2})" + offsetRegex, HOUR, null, OFFSET_HOUR, OFFSET_MINUTE),
-			new Format("(\\d{2}):?(\\d{2})" + offsetRegex, HOUR, MINUTE, null, OFFSET_HOUR, OFFSET_MINUTE),
-			new Format("(\\d{2}):?(\\d{2}):?(\\d{2})" + offsetRegex, HOUR, MINUTE, SECOND, null, OFFSET_HOUR, OFFSET_MINUTE),
-			new Format("-(\\d{2}):?(\\d{2})" + offsetRegex, MINUTE, SECOND, null, OFFSET_HOUR, OFFSET_MINUTE),
-			new Format("-(\\d{2})" + offsetRegex, MINUTE, null, OFFSET_HOUR, OFFSET_MINUTE),
-			new Format("--(\\d{2})" + offsetRegex, SECOND, null, OFFSET_HOUR, OFFSET_MINUTE)
+			new Format("(\\d{2})" + offsetRegex, HOUR, OFFSET_UTC, OFFSET_HOUR, OFFSET_MINUTE),
+			new Format("(\\d{2}):?(\\d{2})" + offsetRegex, HOUR, MINUTE, OFFSET_UTC, OFFSET_HOUR, OFFSET_MINUTE),
+			new Format("(\\d{2}):?(\\d{2}):?(\\d{2})" + offsetRegex, HOUR, MINUTE, SECOND, OFFSET_UTC, OFFSET_HOUR, OFFSET_MINUTE),
+			new Format("-(\\d{2}):?(\\d{2})" + offsetRegex, MINUTE, SECOND, OFFSET_UTC, OFFSET_HOUR, OFFSET_MINUTE),
+			new Format("-(\\d{2})" + offsetRegex, MINUTE, OFFSET_UTC, OFFSET_HOUR, OFFSET_MINUTE),
+			new Format("--(\\d{2})" + offsetRegex, SECOND, OFFSET_UTC, OFFSET_HOUR, OFFSET_MINUTE)
 		};
 		//@formatter:on
 	}
@@ -529,6 +530,11 @@ public final class PartialDate {
 			}
 
 			private void processComponent(Integer index, String groupStr) {
+				if (index == OFFSET_UTC) {
+					builder.offset(ZoneOffset.UTC);
+					return;
+				}
+
 				boolean startsWithPlus = groupStr.startsWith("+");
 				if (startsWithPlus) {
 					groupStr = groupStr.substring(1);

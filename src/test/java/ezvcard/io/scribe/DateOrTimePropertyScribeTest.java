@@ -164,6 +164,11 @@ class DateOrTimePropertyScribeTest {
 		sensei.assertParseText(partialDate.toISO8601(false)).run(withPartialDate);
 		sensei.assertParseText(partialTime.toISO8601(false)).run(withPartialTime);
 		sensei.assertParseText(partialDateTime.toISO8601(false)).run(withPartialDateTime);
+
+		DateOrTimePropertyImpl withPartialUtc = new DateOrTimePropertyImpl();
+		withPartialUtc.setPartialDate(PartialDate.builder().month(6).date(5).hour(13).minute(10).second(20).offset(ZoneOffset.UTC).build());
+		sensei.assertParseText("--0605T131020Z").run(withPartialUtc);
+
 		sensei.assertParseText(text).versions(V2_1, V3_0).cannotParse(5);
 		sensei.assertParseText(text).versions(V4_0).warnings(6).run(hasText(text));
 		sensei.assertParseText(text).versions(V2_1, V3_0).dataType(TEXT).cannotParse(5);
