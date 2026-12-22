@@ -231,6 +231,14 @@ class PartialDateTest {
 	}
 
 	@Test
+	void parse_invalid_utc_designator() {
+		assertThrows(IllegalArgumentException.class, () -> PartialDate.parse("T102200z"));
+		assertThrows(IllegalArgumentException.class, () -> PartialDate.parse("T102200Z00"));
+		assertThrows(IllegalArgumentException.class, () -> PartialDate.parse("T102200Z:00"));
+		assertThrows(IllegalArgumentException.class, () -> PartialDate.parse("1980Z"));
+	}
+
+	@Test
 	void parse() {
 		assertParse("1980", builder().year(1980));
 		assertParse("--04", builder().month(4));
@@ -252,6 +260,14 @@ class PartialDateTest {
 		assertParse("T-20:32", builder().minute(20).second(32));
 		assertParse("T052032", builder().hour(5).minute(20).second(32));
 		assertParse("T05:20:32", builder().hour(5).minute(20).second(32));
+		assertParse("T05Z", builder().hour(5).offset(ZoneOffset.UTC));
+		assertParse("T0520Z", builder().hour(5).minute(20).offset(ZoneOffset.UTC));
+		assertParse("T05:20Z", builder().hour(5).minute(20).offset(ZoneOffset.UTC));
+		assertParse("T052032Z", builder().hour(5).minute(20).second(32).offset(ZoneOffset.UTC));
+		assertParse("T05:20:32Z", builder().hour(5).minute(20).second(32).offset(ZoneOffset.UTC));
+		assertParse("T-2032Z", builder().minute(20).second(32).offset(ZoneOffset.UTC));
+		assertParse("T-20Z", builder().minute(20).offset(ZoneOffset.UTC));
+		assertParse("T--32Z", builder().second(32).offset(ZoneOffset.UTC));
 		assertParse("T-2032-0530", builder().minute(20).second(32).offset(ZoneOffset.ofHoursMinutes(-5, -30)));
 		assertParse("T-20:32-05:30", builder().minute(20).second(32).offset(ZoneOffset.ofHoursMinutes(-5, -30)));
 		assertParse("T-2032-0500", builder().minute(20).second(32).offset(ZoneOffset.ofHoursMinutes(-5, 0)));
@@ -263,6 +279,9 @@ class PartialDateTest {
 		assertParse("T-20:32-00:30", builder().minute(20).second(32).offset(ZoneOffset.ofHoursMinutes(0, -30)));
 		assertParse("--0420T05-0500", builder().month(4).date(20).hour(5).offset(ZoneOffset.ofHoursMinutes(-5, 0)));
 		assertParse("--04-20T05-05:00", builder().month(4).date(20).hour(5).offset(ZoneOffset.ofHoursMinutes(-5, 0)));
+		assertParse("--0420T05Z", builder().month(4).date(20).hour(5).offset(ZoneOffset.UTC));
+		assertParse("--0415T120000Z", builder().month(4).date(15).hour(12).minute(0).second(0).offset(ZoneOffset.UTC));
+		assertParse("1996-10-22T14:00Z", builder().year(1996).month(10).date(22).hour(14).minute(0).offset(ZoneOffset.UTC));
 	}
 
 	@Test
