@@ -3,7 +3,7 @@
 	<groupId>com.googlecode.ez-vcard</groupId>
 	<artifactId>ez-vcard</artifactId>
 	<packaging>bundle</packaging> <!-- "bundle" used for OSGi support -->
-	<version>0.12.3-SNAPSHOT</version>
+	<version>0.12.3</version>
 	<name>ez-vcard</name>
 	<url>http://github.com/mangstadt/ez-vcard</url>
 	<inceptionYear>2012</inceptionYear>
@@ -38,7 +38,8 @@
 		<connection>scm:git:https://github.com/mangstadt/ez-vcard.git</connection>
 		<developerConnection>scm:git:https://github.com/mangstadt/ez-vcard.git</developerConnection>
 		<url>https://github.com/mangstadt/ez-vcard/commits/master</url>
-	</scm>
+	  <tag>0.12.3</tag>
+  </scm>
 
 	<properties>
 		<java.version>8</java.version>
