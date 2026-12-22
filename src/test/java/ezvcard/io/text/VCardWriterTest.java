@@ -868,4 +868,41 @@ class VCardWriterTest {
 
 		assertEquals(expected, actual);
 	}
+
+	@Test
+	void address_label_pref_round_trip() throws Throwable {
+		VCard vcard = new VCard();
+		vcard.setFormattedName("John Doe");
+
+		Address primary = new Address();
+		primary.setStreetAddress("123 Primary St");
+		primary.setLabel("123 Primary St");
+		primary.getTypes().add(AddressType.HOME);
+		primary.setPref(1);
+		vcard.addAddress(primary);
+
+		Address secondary = new Address();
+		secondary.setStreetAddress("456 Secondary St");
+		secondary.setLabel("456 Secondary St");
+		secondary.getTypes().add(AddressType.HOME);
+		vcard.addAddress(secondary);
+
+		for (VCardVersion version : new VCardVersion[] { VCardVersion.V2_1, VCardVersion.V3_0 }) {
+			StringWriter sw = new StringWriter();
+			try (VCardWriter writer = new VCardWriter(sw, version)) {
+				writer.setAddProdId(false);
+				writer.write(vcard);
+			}
+
+			VCard parsed;
+			try (VCardReader reader = new VCardReader(sw.toString())) {
+				parsed = reader.readNext();
+			}
+
+			assertEquals(0, parsed.getOrphanedLabels().size());
+			assertEquals(2, parsed.getAddresses().size());
+			assertEquals("123 Primary St", parsed.getAddresses().get(0).getLabel());
+			assertEquals("456 Secondary St", parsed.getAddresses().get(1).getLabel());
+		}
+	}
 }
