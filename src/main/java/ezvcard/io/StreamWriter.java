@@ -14,11 +14,13 @@ import ezvcard.VCard;
 import ezvcard.VCardVersion;
 import ezvcard.io.scribe.ScribeIndex;
 import ezvcard.io.scribe.VCardPropertyScribe;
+import ezvcard.parameter.VCardParameters;
 import ezvcard.property.Address;
 import ezvcard.property.Label;
 import ezvcard.property.ProductId;
 import ezvcard.property.RawProperty;
 import ezvcard.property.VCardProperty;
+import ezvcard.util.CopyOnModify;
 
 /*
  Copyright (c) 2012-2026, Michael Angstadt
@@ -192,7 +194,7 @@ public abstract class StreamWriter implements Closeable {
 
 			//add LABEL properties for each ADR property if the target version is 2.1 or 3.0
 			if ((targetVersion == VCardVersion.V2_1 || targetVersion == VCardVersion.V3_0) && property instanceof Address) {
-				createLabel((Address) property, propertiesToAdd);
+				createLabel((Address) property, targetVersion, vcard, propertiesToAdd);
 			}
 		}
 
@@ -213,14 +215,18 @@ public abstract class StreamWriter implements Closeable {
 		return propertiesToAdd;
 	}
 
-	private void createLabel(Address property, List<VCardProperty> propertiesToAdd) {
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private void createLabel(Address property, VCardVersion targetVersion, VCard vcard, List<VCardProperty> propertiesToAdd) {
 		String labelStr = property.getLabel();
 		if (labelStr == null) {
 			return;
 		}
 
+		VCardPropertyScribe scribe = index.getPropertyScribe(property);
+		CopyOnModify<VCardParameters> adrParams = scribe.prepareParameters(property, targetVersion, vcard);
+
 		Label label = new Label(labelStr);
-		label.getTypes().addAll(property.getTypes());
+		label.getParameters().putAll(VCardParameters.TYPE, adrParams.get().getTypes());
 		propertiesToAdd.add(label);
 	}
 

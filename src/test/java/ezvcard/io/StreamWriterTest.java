@@ -303,6 +303,65 @@ class StreamWriterTest {
 		assertEquals(3, writer.count(Address.class));
 	}
 
+	@Test
+	void labels_with_pref() throws Throwable {
+		writer.setAddProdId(false);
+
+		Address adr1 = new Address();
+		adr1.setLabel("value1");
+		adr1.getTypes().add(AddressType.HOME);
+		adr1.setPref(1);
+		vcard.addAddress(adr1);
+
+		Address adr2 = new Address();
+		adr2.setLabel("value2");
+		adr2.getTypes().add(AddressType.HOME);
+		adr2.setPref(2);
+		vcard.addAddress(adr2);
+
+		for (VCardVersion version : each(V2_1, V3_0)) {
+			writer.write(vcard, version);
+			assertEquals(4, writer.count());
+			assertEquals(2, writer.count(Address.class));
+			assertEquals(2, writer.count(Label.class));
+
+			Label label = writer.get(Label.class).get(0);
+			assertEquals("value1", label.getValue());
+			assertEquals(Arrays.asList(AddressType.HOME, AddressType.PREF), label.getTypes());
+
+			label = writer.get(Label.class).get(1);
+			assertEquals("value2", label.getValue());
+			assertEquals(Arrays.asList(AddressType.HOME), label.getTypes());
+		}
+	}
+
+	@Test
+	void labels_with_pref_on_unlabelled_address() throws Throwable {
+		writer.setAddProdId(false);
+
+		Address adr1 = new Address();
+		adr1.getTypes().add(AddressType.HOME);
+		adr1.setPref(1);
+		vcard.addAddress(adr1);
+
+		Address adr2 = new Address();
+		adr2.setLabel("value2");
+		adr2.getTypes().add(AddressType.HOME);
+		adr2.setPref(2);
+		vcard.addAddress(adr2);
+
+		for (VCardVersion version : each(V2_1, V3_0)) {
+			writer.write(vcard, version);
+			assertEquals(3, writer.count());
+			assertEquals(2, writer.count(Address.class));
+			assertEquals(1, writer.count(Label.class));
+
+			Label label = writer.get(Label.class).get(0);
+			assertEquals("value2", label.getValue());
+			assertEquals(Arrays.asList(AddressType.HOME), label.getTypes());
+		}
+	}
+
 	private class StreamWriterStub extends StreamWriter {
 		private VCardVersion targetVersion;
 		private List<VCardProperty> propertiesList;
