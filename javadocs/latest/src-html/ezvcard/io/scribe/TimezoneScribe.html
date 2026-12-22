@@ -1,8 +1,8 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-<html lang="en">
+<html lang>
 <head>
 <title>Source code</title>
-<link rel="stylesheet" type="text/css" href="../../../../syntaxhighlighter.css" title="Style">
+<link rel="stylesheet" type="text/css" href="../../../../stylesheet-jdk8.css" title="Style">
 </head>
 <body>
 <div class="sourceContainer">
@@ -280,14 +280,14 @@
 <span class="sourceLineNo">272</span>                        //e.g. "-05:00"<a name="line.272"></a>
 <span class="sourceLineNo">273</span>                        try {<a name="line.273"></a>
 <span class="sourceLineNo">274</span>                                return new Timezone(parse(value));<a name="line.274"></a>
-<span class="sourceLineNo">275</span>                        } catch (IllegalArgumentException e) {<a name="line.275"></a>
+<span class="sourceLineNo">275</span>                        } catch (DateTimeException e) {<a name="line.275"></a>
 <span class="sourceLineNo">276</span>                                throw new CannotParseException(19);<a name="line.276"></a>
 <span class="sourceLineNo">277</span>                        }<a name="line.277"></a>
 <span class="sourceLineNo">278</span>                case V3_0:<a name="line.278"></a>
 <span class="sourceLineNo">279</span>                case V4_0:<a name="line.279"></a>
 <span class="sourceLineNo">280</span>                        try {<a name="line.280"></a>
 <span class="sourceLineNo">281</span>                                return new Timezone(parse(value));<a name="line.281"></a>
-<span class="sourceLineNo">282</span>                        } catch (IllegalArgumentException e) {<a name="line.282"></a>
+<span class="sourceLineNo">282</span>                        } catch (DateTimeException e) {<a name="line.282"></a>
 <span class="sourceLineNo">283</span>                                if (dataType == VCardDataType.UTC_OFFSET) {<a name="line.283"></a>
 <span class="sourceLineNo">284</span>                                        context.addWarning(20);<a name="line.284"></a>
 <span class="sourceLineNo">285</span>                                }<a name="line.285"></a>
@@ -308,9 +308,9 @@
 <span class="sourceLineNo">300</span>         * &lt;/p&gt;<a name="line.300"></a>
 <span class="sourceLineNo">301</span>         * @param text the text to parse (e.g. "-0500")<a name="line.301"></a>
 <span class="sourceLineNo">302</span>         * @return the parsed UTC offset<a name="line.302"></a>
-<span class="sourceLineNo">303</span>         * @throws IllegalArgumentException if the text cannot be parsed<a name="line.303"></a>
+<span class="sourceLineNo">303</span>         * @throws DateTimeException if the text cannot be parsed<a name="line.303"></a>
 <span class="sourceLineNo">304</span>         */<a name="line.304"></a>
-<span class="sourceLineNo">305</span>        private ZoneOffset parse(String text) {<a name="line.305"></a>
+<span class="sourceLineNo">305</span>        private ZoneOffset parse(String text) throws DateTimeException {<a name="line.305"></a>
 <span class="sourceLineNo">306</span>                int i = 0;<a name="line.306"></a>
 <span class="sourceLineNo">307</span>                char sign = text.charAt(i);<a name="line.307"></a>
 <span class="sourceLineNo">308</span>                boolean negative = false;<a name="line.308"></a>
@@ -327,7 +327,7 @@
 <span class="sourceLineNo">319</span>                        maxLength++;<a name="line.319"></a>
 <span class="sourceLineNo">320</span>                }<a name="line.320"></a>
 <span class="sourceLineNo">321</span>                if (text.length() &gt; maxLength) {<a name="line.321"></a>
-<span class="sourceLineNo">322</span>                        throw Messages.INSTANCE.getIllegalArgumentException(40, text);<a name="line.322"></a>
+<span class="sourceLineNo">322</span>                        throw wrongFormatException(text);<a name="line.322"></a>
 <span class="sourceLineNo">323</span>                }<a name="line.323"></a>
 <span class="sourceLineNo">324</span><a name="line.324"></a>
 <span class="sourceLineNo">325</span>                String hourStr;<a name="line.325"></a>
@@ -352,7 +352,7 @@
 <span class="sourceLineNo">344</span>                        hour = Integer.parseInt(hourStr);<a name="line.344"></a>
 <span class="sourceLineNo">345</span>                        minute = (minuteStr == null) ? 0 : Integer.parseInt(minuteStr);<a name="line.345"></a>
 <span class="sourceLineNo">346</span>                } catch (NumberFormatException e) {<a name="line.346"></a>
-<span class="sourceLineNo">347</span>                        throw Messages.INSTANCE.getIllegalArgumentException(40, text);<a name="line.347"></a>
+<span class="sourceLineNo">347</span>                        throw wrongFormatException(text);<a name="line.347"></a>
 <span class="sourceLineNo">348</span>                }<a name="line.348"></a>
 <span class="sourceLineNo">349</span><a name="line.349"></a>
 <span class="sourceLineNo">350</span>                if (negative) {<a name="line.350"></a>
@@ -362,7 +362,12 @@
 <span class="sourceLineNo">354</span><a name="line.354"></a>
 <span class="sourceLineNo">355</span>                return ZoneOffset.ofHoursMinutes(hour, minute);<a name="line.355"></a>
 <span class="sourceLineNo">356</span>        }<a name="line.356"></a>
-<span class="sourceLineNo">357</span>}<a name="line.357"></a>
+<span class="sourceLineNo">357</span><a name="line.357"></a>
+<span class="sourceLineNo">358</span>        private DateTimeException wrongFormatException(String text) {<a name="line.358"></a>
+<span class="sourceLineNo">359</span>                String message = Messages.INSTANCE.getExceptionMessage(40, text);<a name="line.359"></a>
+<span class="sourceLineNo">360</span>                return new DateTimeException(message);<a name="line.360"></a>
+<span class="sourceLineNo">361</span>        }<a name="line.361"></a>
+<span class="sourceLineNo">362</span>}<a name="line.362"></a>
 
 
 

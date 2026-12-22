@@ -1,8 +1,8 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-<html lang="en">
+<html lang>
 <head>
 <title>Source code</title>
-<link rel="stylesheet" type="text/css" href="../../../../syntaxhighlighter.css" title="Style">
+<link rel="stylesheet" type="text/css" href="../../../../stylesheet-jdk8.css" title="Style">
 </head>
 <body>
 <div class="sourceContainer">
@@ -77,18 +77,15 @@
 <span class="sourceLineNo">069</span>                        throw new CannotParseException(13);<a name="line.69"></a>
 <span class="sourceLineNo">070</span>                }<a name="line.70"></a>
 <span class="sourceLineNo">071</span><a name="line.71"></a>
-<span class="sourceLineNo">072</span>                try {<a name="line.72"></a>
-<span class="sourceLineNo">073</span>                        DataUri uri = DataUri.parse(src);<a name="line.73"></a>
-<span class="sourceLineNo">074</span>                        ImageType mediaType = _mediaTypeFromMediaTypeParameter(uri.getContentType());<a name="line.74"></a>
-<span class="sourceLineNo">075</span>                        return _newInstance(uri.getData(), mediaType);<a name="line.75"></a>
-<span class="sourceLineNo">076</span>                } catch (IllegalArgumentException e) {<a name="line.76"></a>
-<span class="sourceLineNo">077</span>                        //not a data URI<a name="line.77"></a>
-<span class="sourceLineNo">078</span>                        String extension = getFileExtension(src);<a name="line.78"></a>
-<span class="sourceLineNo">079</span>                        ImageType mediaType = (extension == null) ? null : _mediaTypeFromFileExtension(extension);<a name="line.79"></a>
-<span class="sourceLineNo">080</span>                        return _newInstance(src, mediaType);<a name="line.80"></a>
-<span class="sourceLineNo">081</span>                }<a name="line.81"></a>
-<span class="sourceLineNo">082</span>        }<a name="line.82"></a>
-<span class="sourceLineNo">083</span>}<a name="line.83"></a>
+<span class="sourceLineNo">072</span>                if (DataUri.hasDataScheme(src)) {<a name="line.72"></a>
+<span class="sourceLineNo">073</span>                        return newInstanceFromDataUri(src);<a name="line.73"></a>
+<span class="sourceLineNo">074</span>                }<a name="line.74"></a>
+<span class="sourceLineNo">075</span><a name="line.75"></a>
+<span class="sourceLineNo">076</span>                String extension = getFileExtension(src);<a name="line.76"></a>
+<span class="sourceLineNo">077</span>                ImageType mediaType = (extension == null) ? null : _mediaTypeFromFileExtension(extension);<a name="line.77"></a>
+<span class="sourceLineNo">078</span>                return _newInstance(src, mediaType);<a name="line.78"></a>
+<span class="sourceLineNo">079</span>        }<a name="line.79"></a>
+<span class="sourceLineNo">080</span>}<a name="line.80"></a>
 
 
 

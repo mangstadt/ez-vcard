@@ -1,8 +1,8 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-<html lang="en">
+<html lang>
 <head>
 <title>Source code</title>
-<link rel="stylesheet" type="text/css" href="../../../../syntaxhighlighter.css" title="Style">
+<link rel="stylesheet" type="text/css" href="../../../../stylesheet-jdk8.css" title="Style">
 </head>
 <body>
 <div class="sourceContainer">
@@ -110,7 +110,7 @@
 <span class="sourceLineNo">102</span> * @see &lt;a href="http://tools.ietf.org/html/rfc6351"&gt;RFC 6351&lt;/a&gt;<a name="line.102"></a>
 <span class="sourceLineNo">103</span> */<a name="line.103"></a>
 <span class="sourceLineNo">104</span>public class XCardReader extends StreamReader {<a name="line.104"></a>
-<span class="sourceLineNo">105</span>        private final VCardVersion version = VCardVersion.V4_0;<a name="line.105"></a>
+<span class="sourceLineNo">105</span>        private static final VCardVersion version = VCardVersion.V4_0;<a name="line.105"></a>
 <span class="sourceLineNo">106</span>        private final String NS = version.getXmlNamespace();<a name="line.106"></a>
 <span class="sourceLineNo">107</span><a name="line.107"></a>
 <span class="sourceLineNo">108</span>        private final Source source;<a name="line.108"></a>
@@ -135,7 +135,7 @@
 <span class="sourceLineNo">127</span>         * @param in the input stream to read from<a name="line.127"></a>
 <span class="sourceLineNo">128</span>         */<a name="line.128"></a>
 <span class="sourceLineNo">129</span>        public XCardReader(InputStream in) {<a name="line.129"></a>
-<span class="sourceLineNo">130</span>                source = new StreamSource(in);<a name="line.130"></a>
+<span class="sourceLineNo">130</span>                source = new StreamSource(in); //detect encoding from XML header<a name="line.130"></a>
 <span class="sourceLineNo">131</span>                stream = in;<a name="line.131"></a>
 <span class="sourceLineNo">132</span>        }<a name="line.132"></a>
 <span class="sourceLineNo">133</span><a name="line.133"></a>
@@ -144,7 +144,7 @@
 <span class="sourceLineNo">136</span>         * @throws IOException if there is a problem opening the file<a name="line.136"></a>
 <span class="sourceLineNo">137</span>         */<a name="line.137"></a>
 <span class="sourceLineNo">138</span>        public XCardReader(Path file) throws IOException {<a name="line.138"></a>
-<span class="sourceLineNo">139</span>                this(new BufferedInputStream(Files.newInputStream(file)));<a name="line.139"></a>
+<span class="sourceLineNo">139</span>                this(new BufferedInputStream(Files.newInputStream(file))); //detect encoding from XML header<a name="line.139"></a>
 <span class="sourceLineNo">140</span>        }<a name="line.140"></a>
 <span class="sourceLineNo">141</span><a name="line.141"></a>
 <span class="sourceLineNo">142</span>        /**<a name="line.142"></a>

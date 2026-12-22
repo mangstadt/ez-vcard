@@ -1,8 +1,8 @@
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
-<html lang="en">
+<html lang>
 <head>
 <title>Source code</title>
-<link rel="stylesheet" type="text/css" href="../../../syntaxhighlighter.css" title="Style">
+<link rel="stylesheet" type="text/css" href="../../../stylesheet-jdk8.css" title="Style">
 </head>
 <body>
 <div class="sourceContainer">
@@ -129,623 +129,616 @@
 <span class="sourceLineNo">121</span>         * @param value the value to add<a name="line.121"></a>
 <span class="sourceLineNo">122</span>         */<a name="line.122"></a>
 <span class="sourceLineNo">123</span>        public void put(K key, V value) {<a name="line.123"></a>
-<span class="sourceLineNo">124</span>                key = sanitizeKey(key);<a name="line.124"></a>
-<span class="sourceLineNo">125</span>                List&lt;V&gt; list = map.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;());<a name="line.125"></a>
-<span class="sourceLineNo">126</span>                list.add(value);<a name="line.126"></a>
-<span class="sourceLineNo">127</span>        }<a name="line.127"></a>
-<span class="sourceLineNo">128</span><a name="line.128"></a>
-<span class="sourceLineNo">129</span>        /**<a name="line.129"></a>
-<span class="sourceLineNo">130</span>         * Adds multiple values to the multimap.<a name="line.130"></a>
-<span class="sourceLineNo">131</span>         * @param key the key<a name="line.131"></a>
-<span class="sourceLineNo">132</span>         * @param values the values to add<a name="line.132"></a>
-<span class="sourceLineNo">133</span>         */<a name="line.133"></a>
-<span class="sourceLineNo">134</span>        public void putAll(K key, Collection&lt;V&gt; values) {<a name="line.134"></a>
-<span class="sourceLineNo">135</span>                if (values.isEmpty()) {<a name="line.135"></a>
-<span class="sourceLineNo">136</span>                        return;<a name="line.136"></a>
-<span class="sourceLineNo">137</span>                }<a name="line.137"></a>
-<span class="sourceLineNo">138</span><a name="line.138"></a>
-<span class="sourceLineNo">139</span>                key = sanitizeKey(key);<a name="line.139"></a>
-<span class="sourceLineNo">140</span>                List&lt;V&gt; list = map.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;());<a name="line.140"></a>
-<span class="sourceLineNo">141</span>                list.addAll(values);<a name="line.141"></a>
-<span class="sourceLineNo">142</span>        }<a name="line.142"></a>
-<span class="sourceLineNo">143</span><a name="line.143"></a>
-<span class="sourceLineNo">144</span>        /**<a name="line.144"></a>
-<span class="sourceLineNo">145</span>         * Gets the values associated with the key. Changes to the returned list<a name="line.145"></a>
-<span class="sourceLineNo">146</span>         * will update the underlying multimap, and vice versa.<a name="line.146"></a>
-<span class="sourceLineNo">147</span>         * @param key the key<a name="line.147"></a>
-<span class="sourceLineNo">148</span>         * @return the list of values or empty list if the key doesn't exist<a name="line.148"></a>
-<span class="sourceLineNo">149</span>         */<a name="line.149"></a>
-<span class="sourceLineNo">150</span>        public List&lt;V&gt; get(K key) {<a name="line.150"></a>
-<span class="sourceLineNo">151</span>                key = sanitizeKey(key);<a name="line.151"></a>
-<span class="sourceLineNo">152</span>                List&lt;V&gt; value = map.get(key);<a name="line.152"></a>
-<span class="sourceLineNo">153</span>                if (value == null) {<a name="line.153"></a>
-<span class="sourceLineNo">154</span>                        value = new ArrayList&lt;&gt;(0);<a name="line.154"></a>
-<span class="sourceLineNo">155</span>                }<a name="line.155"></a>
-<span class="sourceLineNo">156</span>                return new WrappedList(key, value, null);<a name="line.156"></a>
-<span class="sourceLineNo">157</span>        }<a name="line.157"></a>
-<span class="sourceLineNo">158</span><a name="line.158"></a>
-<span class="sourceLineNo">159</span>        /**<a name="line.159"></a>
-<span class="sourceLineNo">160</span>         * Gets the first value that's associated with a key.<a name="line.160"></a>
-<span class="sourceLineNo">161</span>         * @param key the key<a name="line.161"></a>
-<span class="sourceLineNo">162</span>         * @return the first value or null if the key doesn't exist<a name="line.162"></a>
-<span class="sourceLineNo">163</span>         */<a name="line.163"></a>
-<span class="sourceLineNo">164</span>        public V first(K key) {<a name="line.164"></a>
-<span class="sourceLineNo">165</span>                key = sanitizeKey(key);<a name="line.165"></a>
-<span class="sourceLineNo">166</span>                List&lt;V&gt; values = map.get(key);<a name="line.166"></a>
-<span class="sourceLineNo">167</span><a name="line.167"></a>
-<span class="sourceLineNo">168</span>                /*<a name="line.168"></a>
-<span class="sourceLineNo">169</span>                 * The list can be null, but never empty. Empty lists are removed from<a name="line.169"></a>
-<span class="sourceLineNo">170</span>                 * the map.<a name="line.170"></a>
-<span class="sourceLineNo">171</span>                 */<a name="line.171"></a>
-<span class="sourceLineNo">172</span>                return (values == null) ? null : values.get(0);<a name="line.172"></a>
-<span class="sourceLineNo">173</span>        }<a name="line.173"></a>
-<span class="sourceLineNo">174</span><a name="line.174"></a>
-<span class="sourceLineNo">175</span>        /**<a name="line.175"></a>
-<span class="sourceLineNo">176</span>         * Determines whether the given key exists.<a name="line.176"></a>
-<span class="sourceLineNo">177</span>         * @param key the key<a name="line.177"></a>
-<span class="sourceLineNo">178</span>         * @return true if the key exists, false if not<a name="line.178"></a>
-<span class="sourceLineNo">179</span>         */<a name="line.179"></a>
-<span class="sourceLineNo">180</span>        public boolean containsKey(K key) {<a name="line.180"></a>
-<span class="sourceLineNo">181</span>                key = sanitizeKey(key);<a name="line.181"></a>
-<span class="sourceLineNo">182</span>                return map.containsKey(key);<a name="line.182"></a>
-<span class="sourceLineNo">183</span>        }<a name="line.183"></a>
-<span class="sourceLineNo">184</span><a name="line.184"></a>
-<span class="sourceLineNo">185</span>        /**<a name="line.185"></a>
-<span class="sourceLineNo">186</span>         * Removes a particular value.<a name="line.186"></a>
-<span class="sourceLineNo">187</span>         * @param key the key<a name="line.187"></a>
-<span class="sourceLineNo">188</span>         * @param value the value to remove<a name="line.188"></a>
-<span class="sourceLineNo">189</span>         * @return true if the multimap contained the value, false if not<a name="line.189"></a>
-<span class="sourceLineNo">190</span>         */<a name="line.190"></a>
-<span class="sourceLineNo">191</span>        public boolean remove(K key, V value) {<a name="line.191"></a>
-<span class="sourceLineNo">192</span>                key = sanitizeKey(key);<a name="line.192"></a>
-<span class="sourceLineNo">193</span>                List&lt;V&gt; values = map.get(key);<a name="line.193"></a>
-<span class="sourceLineNo">194</span>                if (values == null) {<a name="line.194"></a>
-<span class="sourceLineNo">195</span>                        return false;<a name="line.195"></a>
-<span class="sourceLineNo">196</span>                }<a name="line.196"></a>
-<span class="sourceLineNo">197</span><a name="line.197"></a>
-<span class="sourceLineNo">198</span>                boolean success = values.remove(value);<a name="line.198"></a>
-<span class="sourceLineNo">199</span>                if (values.isEmpty()) {<a name="line.199"></a>
-<span class="sourceLineNo">200</span>                        map.remove(key);<a name="line.200"></a>
-<span class="sourceLineNo">201</span>                }<a name="line.201"></a>
-<span class="sourceLineNo">202</span>                return success;<a name="line.202"></a>
-<span class="sourceLineNo">203</span>        }<a name="line.203"></a>
-<span class="sourceLineNo">204</span><a name="line.204"></a>
-<span class="sourceLineNo">205</span>        /**<a name="line.205"></a>
-<span class="sourceLineNo">206</span>         * Removes all the values associated with a key<a name="line.206"></a>
-<span class="sourceLineNo">207</span>         * @param key the key to remove<a name="line.207"></a>
-<span class="sourceLineNo">208</span>         * @return the removed values or an empty list if the key doesn't exist<a name="line.208"></a>
-<span class="sourceLineNo">209</span>         * (this list is immutable)<a name="line.209"></a>
-<span class="sourceLineNo">210</span>         */<a name="line.210"></a>
-<span class="sourceLineNo">211</span>        public List&lt;V&gt; removeAll(K key) {<a name="line.211"></a>
-<span class="sourceLineNo">212</span>                key = sanitizeKey(key);<a name="line.212"></a>
-<span class="sourceLineNo">213</span>                List&lt;V&gt; removed = map.remove(key);<a name="line.213"></a>
-<span class="sourceLineNo">214</span>                if (removed == null) {<a name="line.214"></a>
-<span class="sourceLineNo">215</span>                        return Collections.emptyList();<a name="line.215"></a>
-<span class="sourceLineNo">216</span>                }<a name="line.216"></a>
-<span class="sourceLineNo">217</span><a name="line.217"></a>
-<span class="sourceLineNo">218</span>                List&lt;V&gt; unmodifiableCopy = Collections.unmodifiableList(new ArrayList&lt;&gt;(removed));<a name="line.218"></a>
-<span class="sourceLineNo">219</span>                removed.clear();<a name="line.219"></a>
-<span class="sourceLineNo">220</span>                return unmodifiableCopy;<a name="line.220"></a>
-<span class="sourceLineNo">221</span>        }<a name="line.221"></a>
-<span class="sourceLineNo">222</span><a name="line.222"></a>
-<span class="sourceLineNo">223</span>        /**<a name="line.223"></a>
-<span class="sourceLineNo">224</span>         * Replaces all values with the given value.<a name="line.224"></a>
-<span class="sourceLineNo">225</span>         * @param key the key<a name="line.225"></a>
-<span class="sourceLineNo">226</span>         * @param value the value with which to replace all existing values, or null<a name="line.226"></a>
-<span class="sourceLineNo">227</span>         * to remove all values<a name="line.227"></a>
-<span class="sourceLineNo">228</span>         * @return the values that were replaced (this list is immutable)<a name="line.228"></a>
-<span class="sourceLineNo">229</span>         */<a name="line.229"></a>
-<span class="sourceLineNo">230</span>        public List&lt;V&gt; replace(K key, V value) {<a name="line.230"></a>
-<span class="sourceLineNo">231</span>                List&lt;V&gt; replaced = removeAll(key);<a name="line.231"></a>
-<span class="sourceLineNo">232</span>                if (value != null) {<a name="line.232"></a>
-<span class="sourceLineNo">233</span>                        put(key, value);<a name="line.233"></a>
-<span class="sourceLineNo">234</span>                }<a name="line.234"></a>
-<span class="sourceLineNo">235</span>                return replaced;<a name="line.235"></a>
-<span class="sourceLineNo">236</span>        }<a name="line.236"></a>
-<span class="sourceLineNo">237</span><a name="line.237"></a>
-<span class="sourceLineNo">238</span>        /**<a name="line.238"></a>
-<span class="sourceLineNo">239</span>         * Replaces all values with the given values.<a name="line.239"></a>
-<span class="sourceLineNo">240</span>         * @param key the key<a name="line.240"></a>
-<span class="sourceLineNo">241</span>         * @param values the values with which to replace all existing values<a name="line.241"></a>
-<span class="sourceLineNo">242</span>         * @return the values that were replaced (this list is immutable)<a name="line.242"></a>
-<span class="sourceLineNo">243</span>         */<a name="line.243"></a>
-<span class="sourceLineNo">244</span>        public List&lt;V&gt; replace(K key, Collection&lt;V&gt; values) {<a name="line.244"></a>
-<span class="sourceLineNo">245</span>                List&lt;V&gt; replaced = removeAll(key);<a name="line.245"></a>
-<span class="sourceLineNo">246</span>                putAll(key, values);<a name="line.246"></a>
-<span class="sourceLineNo">247</span>                return replaced;<a name="line.247"></a>
-<span class="sourceLineNo">248</span>        }<a name="line.248"></a>
+<span class="sourceLineNo">124</span>                List&lt;V&gt; list = map.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;());<a name="line.124"></a>
+<span class="sourceLineNo">125</span>                list.add(value);<a name="line.125"></a>
+<span class="sourceLineNo">126</span>        }<a name="line.126"></a>
+<span class="sourceLineNo">127</span><a name="line.127"></a>
+<span class="sourceLineNo">128</span>        /**<a name="line.128"></a>
+<span class="sourceLineNo">129</span>         * Adds multiple values to the multimap.<a name="line.129"></a>
+<span class="sourceLineNo">130</span>         * @param key the key<a name="line.130"></a>
+<span class="sourceLineNo">131</span>         * @param values the values to add<a name="line.131"></a>
+<span class="sourceLineNo">132</span>         */<a name="line.132"></a>
+<span class="sourceLineNo">133</span>        public void putAll(K key, Collection&lt;V&gt; values) {<a name="line.133"></a>
+<span class="sourceLineNo">134</span>                if (values.isEmpty()) {<a name="line.134"></a>
+<span class="sourceLineNo">135</span>                        return;<a name="line.135"></a>
+<span class="sourceLineNo">136</span>                }<a name="line.136"></a>
+<span class="sourceLineNo">137</span><a name="line.137"></a>
+<span class="sourceLineNo">138</span>                List&lt;V&gt; list = map.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;());<a name="line.138"></a>
+<span class="sourceLineNo">139</span>                list.addAll(values);<a name="line.139"></a>
+<span class="sourceLineNo">140</span>        }<a name="line.140"></a>
+<span class="sourceLineNo">141</span><a name="line.141"></a>
+<span class="sourceLineNo">142</span>        /**<a name="line.142"></a>
+<span class="sourceLineNo">143</span>         * Gets the values associated with the key. Changes to the returned list<a name="line.143"></a>
+<span class="sourceLineNo">144</span>         * will update the underlying multimap, and vice versa.<a name="line.144"></a>
+<span class="sourceLineNo">145</span>         * @param key the key<a name="line.145"></a>
+<span class="sourceLineNo">146</span>         * @return the list of values or empty list if the key doesn't exist<a name="line.146"></a>
+<span class="sourceLineNo">147</span>         */<a name="line.147"></a>
+<span class="sourceLineNo">148</span>        public List&lt;V&gt; get(K key) {<a name="line.148"></a>
+<span class="sourceLineNo">149</span>                List&lt;V&gt; value = map.get(key);<a name="line.149"></a>
+<span class="sourceLineNo">150</span>                if (value == null) {<a name="line.150"></a>
+<span class="sourceLineNo">151</span>                        value = new ArrayList&lt;&gt;(0);<a name="line.151"></a>
+<span class="sourceLineNo">152</span>                }<a name="line.152"></a>
+<span class="sourceLineNo">153</span>                return new WrappedList(key, value, null);<a name="line.153"></a>
+<span class="sourceLineNo">154</span>        }<a name="line.154"></a>
+<span class="sourceLineNo">155</span><a name="line.155"></a>
+<span class="sourceLineNo">156</span>        /**<a name="line.156"></a>
+<span class="sourceLineNo">157</span>         * Gets the first value that's associated with a key.<a name="line.157"></a>
+<span class="sourceLineNo">158</span>         * @param key the key<a name="line.158"></a>
+<span class="sourceLineNo">159</span>         * @return the first value or null if the key doesn't exist<a name="line.159"></a>
+<span class="sourceLineNo">160</span>         */<a name="line.160"></a>
+<span class="sourceLineNo">161</span>        public V first(K key) {<a name="line.161"></a>
+<span class="sourceLineNo">162</span>                List&lt;V&gt; values = map.get(key);<a name="line.162"></a>
+<span class="sourceLineNo">163</span><a name="line.163"></a>
+<span class="sourceLineNo">164</span>                /*<a name="line.164"></a>
+<span class="sourceLineNo">165</span>                 * The list can be null, but never empty. Empty lists are removed from<a name="line.165"></a>
+<span class="sourceLineNo">166</span>                 * the map.<a name="line.166"></a>
+<span class="sourceLineNo">167</span>                 */<a name="line.167"></a>
+<span class="sourceLineNo">168</span>                return (values == null) ? null : values.get(0);<a name="line.168"></a>
+<span class="sourceLineNo">169</span>        }<a name="line.169"></a>
+<span class="sourceLineNo">170</span><a name="line.170"></a>
+<span class="sourceLineNo">171</span>        /**<a name="line.171"></a>
+<span class="sourceLineNo">172</span>         * Determines whether the given key exists.<a name="line.172"></a>
+<span class="sourceLineNo">173</span>         * @param key the key<a name="line.173"></a>
+<span class="sourceLineNo">174</span>         * @return true if the key exists, false if not<a name="line.174"></a>
+<span class="sourceLineNo">175</span>         */<a name="line.175"></a>
+<span class="sourceLineNo">176</span>        public boolean containsKey(K key) {<a name="line.176"></a>
+<span class="sourceLineNo">177</span>                return map.containsKey(key);<a name="line.177"></a>
+<span class="sourceLineNo">178</span>        }<a name="line.178"></a>
+<span class="sourceLineNo">179</span><a name="line.179"></a>
+<span class="sourceLineNo">180</span>        /**<a name="line.180"></a>
+<span class="sourceLineNo">181</span>         * Removes a particular value.<a name="line.181"></a>
+<span class="sourceLineNo">182</span>         * @param key the key<a name="line.182"></a>
+<span class="sourceLineNo">183</span>         * @param value the value to remove<a name="line.183"></a>
+<span class="sourceLineNo">184</span>         * @return true if the multimap contained the value, false if not<a name="line.184"></a>
+<span class="sourceLineNo">185</span>         */<a name="line.185"></a>
+<span class="sourceLineNo">186</span>        public boolean remove(K key, V value) {<a name="line.186"></a>
+<span class="sourceLineNo">187</span>                List&lt;V&gt; values = map.get(key);<a name="line.187"></a>
+<span class="sourceLineNo">188</span>                if (values == null) {<a name="line.188"></a>
+<span class="sourceLineNo">189</span>                        return false;<a name="line.189"></a>
+<span class="sourceLineNo">190</span>                }<a name="line.190"></a>
+<span class="sourceLineNo">191</span><a name="line.191"></a>
+<span class="sourceLineNo">192</span>                boolean success = values.remove(value);<a name="line.192"></a>
+<span class="sourceLineNo">193</span>                if (values.isEmpty()) {<a name="line.193"></a>
+<span class="sourceLineNo">194</span>                        map.remove(key);<a name="line.194"></a>
+<span class="sourceLineNo">195</span>                }<a name="line.195"></a>
+<span class="sourceLineNo">196</span>                return success;<a name="line.196"></a>
+<span class="sourceLineNo">197</span>        }<a name="line.197"></a>
+<span class="sourceLineNo">198</span><a name="line.198"></a>
+<span class="sourceLineNo">199</span>        /**<a name="line.199"></a>
+<span class="sourceLineNo">200</span>         * Removes all the values associated with a key<a name="line.200"></a>
+<span class="sourceLineNo">201</span>         * @param key the key to remove<a name="line.201"></a>
+<span class="sourceLineNo">202</span>         * @return the removed values or an empty list if the key doesn't exist<a name="line.202"></a>
+<span class="sourceLineNo">203</span>         * (this list is immutable)<a name="line.203"></a>
+<span class="sourceLineNo">204</span>         */<a name="line.204"></a>
+<span class="sourceLineNo">205</span>        public List&lt;V&gt; removeAll(K key) {<a name="line.205"></a>
+<span class="sourceLineNo">206</span>                List&lt;V&gt; removed = map.remove(key);<a name="line.206"></a>
+<span class="sourceLineNo">207</span>                if (removed == null) {<a name="line.207"></a>
+<span class="sourceLineNo">208</span>                        return Collections.emptyList();<a name="line.208"></a>
+<span class="sourceLineNo">209</span>                }<a name="line.209"></a>
+<span class="sourceLineNo">210</span><a name="line.210"></a>
+<span class="sourceLineNo">211</span>                List&lt;V&gt; unmodifiableCopy = Collections.unmodifiableList(new ArrayList&lt;&gt;(removed));<a name="line.211"></a>
+<span class="sourceLineNo">212</span>                removed.clear();<a name="line.212"></a>
+<span class="sourceLineNo">213</span>                return unmodifiableCopy;<a name="line.213"></a>
+<span class="sourceLineNo">214</span>        }<a name="line.214"></a>
+<span class="sourceLineNo">215</span><a name="line.215"></a>
+<span class="sourceLineNo">216</span>        /**<a name="line.216"></a>
+<span class="sourceLineNo">217</span>         * Replaces all values with the given value.<a name="line.217"></a>
+<span class="sourceLineNo">218</span>         * @param key the key<a name="line.218"></a>
+<span class="sourceLineNo">219</span>         * @param value the value with which to replace all existing values, or null<a name="line.219"></a>
+<span class="sourceLineNo">220</span>         * to remove all values<a name="line.220"></a>
+<span class="sourceLineNo">221</span>         * @return the values that were replaced (this list is immutable)<a name="line.221"></a>
+<span class="sourceLineNo">222</span>         */<a name="line.222"></a>
+<span class="sourceLineNo">223</span>        public List&lt;V&gt; replace(K key, V value) {<a name="line.223"></a>
+<span class="sourceLineNo">224</span>                List&lt;V&gt; replaced = removeAll(key);<a name="line.224"></a>
+<span class="sourceLineNo">225</span>                if (value != null) {<a name="line.225"></a>
+<span class="sourceLineNo">226</span>                        put(key, value);<a name="line.226"></a>
+<span class="sourceLineNo">227</span>                }<a name="line.227"></a>
+<span class="sourceLineNo">228</span>                return replaced;<a name="line.228"></a>
+<span class="sourceLineNo">229</span>        }<a name="line.229"></a>
+<span class="sourceLineNo">230</span><a name="line.230"></a>
+<span class="sourceLineNo">231</span>        /**<a name="line.231"></a>
+<span class="sourceLineNo">232</span>         * Replaces all values with the given values.<a name="line.232"></a>
+<span class="sourceLineNo">233</span>         * @param key the key<a name="line.233"></a>
+<span class="sourceLineNo">234</span>         * @param values the values with which to replace all existing values<a name="line.234"></a>
+<span class="sourceLineNo">235</span>         * @return the values that were replaced (this list is immutable)<a name="line.235"></a>
+<span class="sourceLineNo">236</span>         */<a name="line.236"></a>
+<span class="sourceLineNo">237</span>        public List&lt;V&gt; replace(K key, Collection&lt;V&gt; values) {<a name="line.237"></a>
+<span class="sourceLineNo">238</span>                List&lt;V&gt; replaced = removeAll(key);<a name="line.238"></a>
+<span class="sourceLineNo">239</span>                putAll(key, values);<a name="line.239"></a>
+<span class="sourceLineNo">240</span>                return replaced;<a name="line.240"></a>
+<span class="sourceLineNo">241</span>        }<a name="line.241"></a>
+<span class="sourceLineNo">242</span><a name="line.242"></a>
+<span class="sourceLineNo">243</span>        /**<a name="line.243"></a>
+<span class="sourceLineNo">244</span>         * Clears all entries from the multimap.<a name="line.244"></a>
+<span class="sourceLineNo">245</span>         */<a name="line.245"></a>
+<span class="sourceLineNo">246</span>        public void clear() {<a name="line.246"></a>
+<span class="sourceLineNo">247</span>                //clear each collection to make previously returned lists empty<a name="line.247"></a>
+<span class="sourceLineNo">248</span>                map.values().forEach(List::clear);<a name="line.248"></a>
 <span class="sourceLineNo">249</span><a name="line.249"></a>
-<span class="sourceLineNo">250</span>        /**<a name="line.250"></a>
-<span class="sourceLineNo">251</span>         * Clears all entries from the multimap.<a name="line.251"></a>
-<span class="sourceLineNo">252</span>         */<a name="line.252"></a>
-<span class="sourceLineNo">253</span>        public void clear() {<a name="line.253"></a>
-<span class="sourceLineNo">254</span>                //clear each collection to make previously returned lists empty<a name="line.254"></a>
-<span class="sourceLineNo">255</span>                map.values().forEach(List::clear);<a name="line.255"></a>
-<span class="sourceLineNo">256</span><a name="line.256"></a>
-<span class="sourceLineNo">257</span>                map.clear();<a name="line.257"></a>
-<span class="sourceLineNo">258</span>        }<a name="line.258"></a>
-<span class="sourceLineNo">259</span><a name="line.259"></a>
-<span class="sourceLineNo">260</span>        /**<a name="line.260"></a>
-<span class="sourceLineNo">261</span>         * Gets all the keys in the multimap.<a name="line.261"></a>
-<span class="sourceLineNo">262</span>         * @return the keys (this set is immutable)<a name="line.262"></a>
-<span class="sourceLineNo">263</span>         */<a name="line.263"></a>
-<span class="sourceLineNo">264</span>        public Set&lt;K&gt; keySet() {<a name="line.264"></a>
-<span class="sourceLineNo">265</span>                return Collections.unmodifiableSet(map.keySet());<a name="line.265"></a>
-<span class="sourceLineNo">266</span>        }<a name="line.266"></a>
-<span class="sourceLineNo">267</span><a name="line.267"></a>
-<span class="sourceLineNo">268</span>        /**<a name="line.268"></a>
-<span class="sourceLineNo">269</span>         * Gets all the values in the multimap.<a name="line.269"></a>
-<span class="sourceLineNo">270</span>         * @return the values (this list is immutable)<a name="line.270"></a>
-<span class="sourceLineNo">271</span>         */<a name="line.271"></a>
-<span class="sourceLineNo">272</span>        public List&lt;V&gt; values() {<a name="line.272"></a>
-<span class="sourceLineNo">273</span>                //@formatter:off<a name="line.273"></a>
-<span class="sourceLineNo">274</span>                return Collections.unmodifiableList(map.values().stream()<a name="line.274"></a>
-<span class="sourceLineNo">275</span>                        .flatMap(List::stream)<a name="line.275"></a>
-<span class="sourceLineNo">276</span>                .collect(Collectors.toList()));<a name="line.276"></a>
-<span class="sourceLineNo">277</span>                //@formatter:on<a name="line.277"></a>
-<span class="sourceLineNo">278</span>        }<a name="line.278"></a>
-<span class="sourceLineNo">279</span><a name="line.279"></a>
-<span class="sourceLineNo">280</span>        /**<a name="line.280"></a>
-<span class="sourceLineNo">281</span>         * Determines if the multimap is empty or not.<a name="line.281"></a>
-<span class="sourceLineNo">282</span>         * @return true if it's empty, false if not<a name="line.282"></a>
-<span class="sourceLineNo">283</span>         */<a name="line.283"></a>
-<span class="sourceLineNo">284</span>        public boolean isEmpty() {<a name="line.284"></a>
-<span class="sourceLineNo">285</span>                return size() == 0;<a name="line.285"></a>
-<span class="sourceLineNo">286</span>        }<a name="line.286"></a>
-<span class="sourceLineNo">287</span><a name="line.287"></a>
-<span class="sourceLineNo">288</span>        /**<a name="line.288"></a>
-<span class="sourceLineNo">289</span>         * Gets the number of values in the map.<a name="line.289"></a>
-<span class="sourceLineNo">290</span>         * @return the number of values<a name="line.290"></a>
-<span class="sourceLineNo">291</span>         */<a name="line.291"></a>
-<span class="sourceLineNo">292</span>        public int size() {<a name="line.292"></a>
-<span class="sourceLineNo">293</span>                return map.values().stream().mapToInt(List::size).sum();<a name="line.293"></a>
-<span class="sourceLineNo">294</span>        }<a name="line.294"></a>
-<span class="sourceLineNo">295</span><a name="line.295"></a>
-<span class="sourceLineNo">296</span>        /**<a name="line.296"></a>
-<span class="sourceLineNo">297</span>         * Gets an immutable view of the underlying {@link Map} object.<a name="line.297"></a>
-<span class="sourceLineNo">298</span>         * @return an immutable map<a name="line.298"></a>
-<span class="sourceLineNo">299</span>         */<a name="line.299"></a>
-<span class="sourceLineNo">300</span>        public Map&lt;K, List&lt;V&gt;&gt; asMap() {<a name="line.300"></a>
-<span class="sourceLineNo">301</span>                Map&lt;K, List&lt;V&gt;&gt; view = new LinkedHashMap&lt;&gt;(map.size());<a name="line.301"></a>
-<span class="sourceLineNo">302</span>                map.forEach((key, value) -&gt; view.put(key, Collections.unmodifiableList(value)));<a name="line.302"></a>
-<span class="sourceLineNo">303</span>                return Collections.unmodifiableMap(view);<a name="line.303"></a>
-<span class="sourceLineNo">304</span>        }<a name="line.304"></a>
-<span class="sourceLineNo">305</span><a name="line.305"></a>
-<span class="sourceLineNo">306</span>        /**<a name="line.306"></a>
-<span class="sourceLineNo">307</span>         * Generates a stream of the underlying {@link Map} object.<a name="line.307"></a>
-<span class="sourceLineNo">308</span>         * @return the stream<a name="line.308"></a>
-<span class="sourceLineNo">309</span>         */<a name="line.309"></a>
-<span class="sourceLineNo">310</span>        public Stream&lt;Map.Entry&lt;K, List&lt;V&gt;&gt;&gt; stream() {<a name="line.310"></a>
-<span class="sourceLineNo">311</span>                return map.entrySet().stream();<a name="line.311"></a>
-<span class="sourceLineNo">312</span>        }<a name="line.312"></a>
-<span class="sourceLineNo">313</span><a name="line.313"></a>
-<span class="sourceLineNo">314</span>        /**<a name="line.314"></a>
-<span class="sourceLineNo">315</span>         * Gets the {@link Map} that backs this multimap. This method is here for<a name="line.315"></a>
-<span class="sourceLineNo">316</span>         * performances reasons. The returned map should NOT be modified by anything<a name="line.316"></a>
-<span class="sourceLineNo">317</span>         * other than the {@link ListMultimap} object that owns it.<a name="line.317"></a>
-<span class="sourceLineNo">318</span>         * @return the map<a name="line.318"></a>
-<span class="sourceLineNo">319</span>         */<a name="line.319"></a>
-<span class="sourceLineNo">320</span>        public Map&lt;K, List&lt;V&gt;&gt; getMap() {<a name="line.320"></a>
-<span class="sourceLineNo">321</span>                return map;<a name="line.321"></a>
-<span class="sourceLineNo">322</span>        }<a name="line.322"></a>
-<span class="sourceLineNo">323</span><a name="line.323"></a>
-<span class="sourceLineNo">324</span>        /**<a name="line.324"></a>
-<span class="sourceLineNo">325</span>         * Modifies a given key before it is used to interact with the internal map.<a name="line.325"></a>
-<span class="sourceLineNo">326</span>         * This method is meant to be overridden by child classes if necessary.<a name="line.326"></a>
-<span class="sourceLineNo">327</span>         * @param key the key<a name="line.327"></a>
-<span class="sourceLineNo">328</span>         * @return the modified key (by default, the key is returned as-is)<a name="line.328"></a>
-<span class="sourceLineNo">329</span>         */<a name="line.329"></a>
-<span class="sourceLineNo">330</span>        protected K sanitizeKey(K key) {<a name="line.330"></a>
-<span class="sourceLineNo">331</span>                return key;<a name="line.331"></a>
-<span class="sourceLineNo">332</span>        }<a name="line.332"></a>
-<span class="sourceLineNo">333</span><a name="line.333"></a>
-<span class="sourceLineNo">334</span>        /**<a name="line.334"></a>
-<span class="sourceLineNo">335</span>         * Gets an iterator for iterating over the entries in the map. This iterator<a name="line.335"></a>
-<span class="sourceLineNo">336</span>         * iterates over an immutable view of the map.<a name="line.336"></a>
-<span class="sourceLineNo">337</span>         * @return the iterator<a name="line.337"></a>
-<span class="sourceLineNo">338</span>         */<a name="line.338"></a>
-<span class="sourceLineNo">339</span>        //@Override<a name="line.339"></a>
-<span class="sourceLineNo">340</span>        public Iterator&lt;Map.Entry&lt;K, List&lt;V&gt;&gt;&gt; iterator() {<a name="line.340"></a>
-<span class="sourceLineNo">341</span>                final Iterator&lt;Map.Entry&lt;K, List&lt;V&gt;&gt;&gt; it = map.entrySet().iterator();<a name="line.341"></a>
-<span class="sourceLineNo">342</span>                return new Iterator&lt;Map.Entry&lt;K, List&lt;V&gt;&gt;&gt;() {<a name="line.342"></a>
-<span class="sourceLineNo">343</span>                        public boolean hasNext() {<a name="line.343"></a>
-<span class="sourceLineNo">344</span>                                return it.hasNext();<a name="line.344"></a>
-<span class="sourceLineNo">345</span>                        }<a name="line.345"></a>
-<span class="sourceLineNo">346</span><a name="line.346"></a>
-<span class="sourceLineNo">347</span>                        public Entry&lt;K, List&lt;V&gt;&gt; next() {<a name="line.347"></a>
-<span class="sourceLineNo">348</span>                                final Entry&lt;K, List&lt;V&gt;&gt; next = it.next();<a name="line.348"></a>
-<span class="sourceLineNo">349</span>                                return new Entry&lt;K, List&lt;V&gt;&gt;() {<a name="line.349"></a>
-<span class="sourceLineNo">350</span>                                        public K getKey() {<a name="line.350"></a>
-<span class="sourceLineNo">351</span>                                                return next.getKey();<a name="line.351"></a>
-<span class="sourceLineNo">352</span>                                        }<a name="line.352"></a>
-<span class="sourceLineNo">353</span><a name="line.353"></a>
-<span class="sourceLineNo">354</span>                                        public List&lt;V&gt; getValue() {<a name="line.354"></a>
-<span class="sourceLineNo">355</span>                                                return Collections.unmodifiableList(next.getValue());<a name="line.355"></a>
-<span class="sourceLineNo">356</span>                                        }<a name="line.356"></a>
-<span class="sourceLineNo">357</span><a name="line.357"></a>
-<span class="sourceLineNo">358</span>                                        public List&lt;V&gt; setValue(List&lt;V&gt; value) {<a name="line.358"></a>
-<span class="sourceLineNo">359</span>                                                throw new UnsupportedOperationException();<a name="line.359"></a>
-<span class="sourceLineNo">360</span>                                        }<a name="line.360"></a>
-<span class="sourceLineNo">361</span>                                };<a name="line.361"></a>
-<span class="sourceLineNo">362</span>                        }<a name="line.362"></a>
-<span class="sourceLineNo">363</span><a name="line.363"></a>
-<span class="sourceLineNo">364</span>                        public void remove() {<a name="line.364"></a>
-<span class="sourceLineNo">365</span>                                throw new UnsupportedOperationException();<a name="line.365"></a>
-<span class="sourceLineNo">366</span>                        }<a name="line.366"></a>
-<span class="sourceLineNo">367</span>                };<a name="line.367"></a>
-<span class="sourceLineNo">368</span>        }<a name="line.368"></a>
-<span class="sourceLineNo">369</span><a name="line.369"></a>
-<span class="sourceLineNo">370</span>        @Override<a name="line.370"></a>
-<span class="sourceLineNo">371</span>        public String toString() {<a name="line.371"></a>
-<span class="sourceLineNo">372</span>                return map.toString();<a name="line.372"></a>
-<span class="sourceLineNo">373</span>        }<a name="line.373"></a>
-<span class="sourceLineNo">374</span><a name="line.374"></a>
-<span class="sourceLineNo">375</span>        @Override<a name="line.375"></a>
-<span class="sourceLineNo">376</span>        public int hashCode() {<a name="line.376"></a>
-<span class="sourceLineNo">377</span>                return map.hashCode();<a name="line.377"></a>
-<span class="sourceLineNo">378</span>        }<a name="line.378"></a>
-<span class="sourceLineNo">379</span><a name="line.379"></a>
-<span class="sourceLineNo">380</span>        @Override<a name="line.380"></a>
-<span class="sourceLineNo">381</span>        public boolean equals(Object obj) {<a name="line.381"></a>
-<span class="sourceLineNo">382</span>                if (this == obj) return true;<a name="line.382"></a>
-<span class="sourceLineNo">383</span>                if (obj == null) return false;<a name="line.383"></a>
-<span class="sourceLineNo">384</span>                if (getClass() != obj.getClass()) return false;<a name="line.384"></a>
-<span class="sourceLineNo">385</span><a name="line.385"></a>
-<span class="sourceLineNo">386</span>                ListMultimap&lt;?, ?&gt; other = (ListMultimap&lt;?, ?&gt;) obj;<a name="line.386"></a>
-<span class="sourceLineNo">387</span>                return map.equals(other.map);<a name="line.387"></a>
-<span class="sourceLineNo">388</span>        }<a name="line.388"></a>
-<span class="sourceLineNo">389</span><a name="line.389"></a>
-<span class="sourceLineNo">390</span>        /**<a name="line.390"></a>
-<span class="sourceLineNo">391</span>         * Note: This class is a modified version of the<a name="line.391"></a>
-<span class="sourceLineNo">392</span>         * "AbstractMapBasedMultimap.WrappedList" class from the<a name="line.392"></a>
-<span class="sourceLineNo">393</span>         * &lt;a href="https://github.com/google/guava"&gt;Guava&lt;/a&gt; library.<a name="line.393"></a>
-<span class="sourceLineNo">394</span>         * <a name="line.394"></a>
-<span class="sourceLineNo">395</span>         * &lt;p&gt;<a name="line.395"></a>
-<span class="sourceLineNo">396</span>         * Collection decorator that stays in sync with the multimap values for a<a name="line.396"></a>
-<span class="sourceLineNo">397</span>         * key. There are two kinds of wrapped collections: full and subcollections.<a name="line.397"></a>
-<span class="sourceLineNo">398</span>         * Both have a delegate pointing to the underlying collection class.<a name="line.398"></a>
+<span class="sourceLineNo">250</span>                map.clear();<a name="line.250"></a>
+<span class="sourceLineNo">251</span>        }<a name="line.251"></a>
+<span class="sourceLineNo">252</span><a name="line.252"></a>
+<span class="sourceLineNo">253</span>        /**<a name="line.253"></a>
+<span class="sourceLineNo">254</span>         * Gets all the keys in the multimap.<a name="line.254"></a>
+<span class="sourceLineNo">255</span>         * @return the keys (this set is immutable)<a name="line.255"></a>
+<span class="sourceLineNo">256</span>         */<a name="line.256"></a>
+<span class="sourceLineNo">257</span>        public Set&lt;K&gt; keySet() {<a name="line.257"></a>
+<span class="sourceLineNo">258</span>                return Collections.unmodifiableSet(map.keySet());<a name="line.258"></a>
+<span class="sourceLineNo">259</span>        }<a name="line.259"></a>
+<span class="sourceLineNo">260</span><a name="line.260"></a>
+<span class="sourceLineNo">261</span>        /**<a name="line.261"></a>
+<span class="sourceLineNo">262</span>         * Gets all the values in the multimap.<a name="line.262"></a>
+<span class="sourceLineNo">263</span>         * @return the values (this list is immutable)<a name="line.263"></a>
+<span class="sourceLineNo">264</span>         */<a name="line.264"></a>
+<span class="sourceLineNo">265</span>        public List&lt;V&gt; values() {<a name="line.265"></a>
+<span class="sourceLineNo">266</span>                //@formatter:off<a name="line.266"></a>
+<span class="sourceLineNo">267</span>                return Collections.unmodifiableList(map.values().stream()<a name="line.267"></a>
+<span class="sourceLineNo">268</span>                        .flatMap(List::stream)<a name="line.268"></a>
+<span class="sourceLineNo">269</span>                .collect(Collectors.toList()));<a name="line.269"></a>
+<span class="sourceLineNo">270</span>                //@formatter:on<a name="line.270"></a>
+<span class="sourceLineNo">271</span>        }<a name="line.271"></a>
+<span class="sourceLineNo">272</span><a name="line.272"></a>
+<span class="sourceLineNo">273</span>        /**<a name="line.273"></a>
+<span class="sourceLineNo">274</span>         * Determines if the multimap is empty or not.<a name="line.274"></a>
+<span class="sourceLineNo">275</span>         * @return true if it's empty, false if not<a name="line.275"></a>
+<span class="sourceLineNo">276</span>         */<a name="line.276"></a>
+<span class="sourceLineNo">277</span>        public boolean isEmpty() {<a name="line.277"></a>
+<span class="sourceLineNo">278</span>                return size() == 0;<a name="line.278"></a>
+<span class="sourceLineNo">279</span>        }<a name="line.279"></a>
+<span class="sourceLineNo">280</span><a name="line.280"></a>
+<span class="sourceLineNo">281</span>        /**<a name="line.281"></a>
+<span class="sourceLineNo">282</span>         * Gets the number of values in the map.<a name="line.282"></a>
+<span class="sourceLineNo">283</span>         * @return the number of values<a name="line.283"></a>
+<span class="sourceLineNo">284</span>         */<a name="line.284"></a>
+<span class="sourceLineNo">285</span>        public int size() {<a name="line.285"></a>
+<span class="sourceLineNo">286</span>                return map.values().stream().mapToInt(List::size).sum();<a name="line.286"></a>
+<span class="sourceLineNo">287</span>        }<a name="line.287"></a>
+<span class="sourceLineNo">288</span><a name="line.288"></a>
+<span class="sourceLineNo">289</span>        /**<a name="line.289"></a>
+<span class="sourceLineNo">290</span>         * Gets an immutable view of the underlying {@link Map} object.<a name="line.290"></a>
+<span class="sourceLineNo">291</span>         * @return an immutable map<a name="line.291"></a>
+<span class="sourceLineNo">292</span>         */<a name="line.292"></a>
+<span class="sourceLineNo">293</span>        public Map&lt;K, List&lt;V&gt;&gt; asMap() {<a name="line.293"></a>
+<span class="sourceLineNo">294</span>                Map&lt;K, List&lt;V&gt;&gt; view = new LinkedHashMap&lt;&gt;(map.size());<a name="line.294"></a>
+<span class="sourceLineNo">295</span>                map.forEach((key, value) -&gt; view.put(key, Collections.unmodifiableList(value)));<a name="line.295"></a>
+<span class="sourceLineNo">296</span>                return Collections.unmodifiableMap(view);<a name="line.296"></a>
+<span class="sourceLineNo">297</span>        }<a name="line.297"></a>
+<span class="sourceLineNo">298</span><a name="line.298"></a>
+<span class="sourceLineNo">299</span>        /**<a name="line.299"></a>
+<span class="sourceLineNo">300</span>         * Generates a stream of the underlying {@link Map} object.<a name="line.300"></a>
+<span class="sourceLineNo">301</span>         * @return the stream<a name="line.301"></a>
+<span class="sourceLineNo">302</span>         */<a name="line.302"></a>
+<span class="sourceLineNo">303</span>        public Stream&lt;Map.Entry&lt;K, List&lt;V&gt;&gt;&gt; stream() {<a name="line.303"></a>
+<span class="sourceLineNo">304</span>                return map.entrySet().stream();<a name="line.304"></a>
+<span class="sourceLineNo">305</span>        }<a name="line.305"></a>
+<span class="sourceLineNo">306</span><a name="line.306"></a>
+<span class="sourceLineNo">307</span>        /**<a name="line.307"></a>
+<span class="sourceLineNo">308</span>         * Gets the {@link Map} that backs this multimap. This method is here for<a name="line.308"></a>
+<span class="sourceLineNo">309</span>         * performances reasons. The returned map should NOT be modified by anything<a name="line.309"></a>
+<span class="sourceLineNo">310</span>         * other than the {@link ListMultimap} object that owns it.<a name="line.310"></a>
+<span class="sourceLineNo">311</span>         * @return the map<a name="line.311"></a>
+<span class="sourceLineNo">312</span>         */<a name="line.312"></a>
+<span class="sourceLineNo">313</span>        public Map&lt;K, List&lt;V&gt;&gt; getMap() {<a name="line.313"></a>
+<span class="sourceLineNo">314</span>                return map;<a name="line.314"></a>
+<span class="sourceLineNo">315</span>        }<a name="line.315"></a>
+<span class="sourceLineNo">316</span><a name="line.316"></a>
+<span class="sourceLineNo">317</span>        /**<a name="line.317"></a>
+<span class="sourceLineNo">318</span>         * Gets an iterator for iterating over the entries in the map. This iterator<a name="line.318"></a>
+<span class="sourceLineNo">319</span>         * iterates over an immutable view of the map.<a name="line.319"></a>
+<span class="sourceLineNo">320</span>         * @return the iterator<a name="line.320"></a>
+<span class="sourceLineNo">321</span>         */<a name="line.321"></a>
+<span class="sourceLineNo">322</span>        //@Override<a name="line.322"></a>
+<span class="sourceLineNo">323</span>        public Iterator&lt;Map.Entry&lt;K, List&lt;V&gt;&gt;&gt; iterator() {<a name="line.323"></a>
+<span class="sourceLineNo">324</span>                final Iterator&lt;Map.Entry&lt;K, List&lt;V&gt;&gt;&gt; it = map.entrySet().iterator();<a name="line.324"></a>
+<span class="sourceLineNo">325</span>                return new Iterator&lt;Map.Entry&lt;K, List&lt;V&gt;&gt;&gt;() {<a name="line.325"></a>
+<span class="sourceLineNo">326</span>                        public boolean hasNext() {<a name="line.326"></a>
+<span class="sourceLineNo">327</span>                                return it.hasNext();<a name="line.327"></a>
+<span class="sourceLineNo">328</span>                        }<a name="line.328"></a>
+<span class="sourceLineNo">329</span><a name="line.329"></a>
+<span class="sourceLineNo">330</span>                        public Entry&lt;K, List&lt;V&gt;&gt; next() {<a name="line.330"></a>
+<span class="sourceLineNo">331</span>                                final Entry&lt;K, List&lt;V&gt;&gt; next = it.next();<a name="line.331"></a>
+<span class="sourceLineNo">332</span>                                return new Entry&lt;K, List&lt;V&gt;&gt;() {<a name="line.332"></a>
+<span class="sourceLineNo">333</span>                                        public K getKey() {<a name="line.333"></a>
+<span class="sourceLineNo">334</span>                                                return next.getKey();<a name="line.334"></a>
+<span class="sourceLineNo">335</span>                                        }<a name="line.335"></a>
+<span class="sourceLineNo">336</span><a name="line.336"></a>
+<span class="sourceLineNo">337</span>                                        public List&lt;V&gt; getValue() {<a name="line.337"></a>
+<span class="sourceLineNo">338</span>                                                return Collections.unmodifiableList(next.getValue());<a name="line.338"></a>
+<span class="sourceLineNo">339</span>                                        }<a name="line.339"></a>
+<span class="sourceLineNo">340</span><a name="line.340"></a>
+<span class="sourceLineNo">341</span>                                        @Override<a name="line.341"></a>
+<span class="sourceLineNo">342</span>                                        public boolean equals(Object obj) {<a name="line.342"></a>
+<span class="sourceLineNo">343</span>                                                return next.equals(obj);<a name="line.343"></a>
+<span class="sourceLineNo">344</span>                                        }<a name="line.344"></a>
+<span class="sourceLineNo">345</span><a name="line.345"></a>
+<span class="sourceLineNo">346</span>                                        @Override<a name="line.346"></a>
+<span class="sourceLineNo">347</span>                                        public int hashCode() {<a name="line.347"></a>
+<span class="sourceLineNo">348</span>                                                return next.hashCode();<a name="line.348"></a>
+<span class="sourceLineNo">349</span>                                        }<a name="line.349"></a>
+<span class="sourceLineNo">350</span><a name="line.350"></a>
+<span class="sourceLineNo">351</span>                                        public List&lt;V&gt; setValue(List&lt;V&gt; value) {<a name="line.351"></a>
+<span class="sourceLineNo">352</span>                                                throw new UnsupportedOperationException();<a name="line.352"></a>
+<span class="sourceLineNo">353</span>                                        }<a name="line.353"></a>
+<span class="sourceLineNo">354</span>                                };<a name="line.354"></a>
+<span class="sourceLineNo">355</span>                        }<a name="line.355"></a>
+<span class="sourceLineNo">356</span><a name="line.356"></a>
+<span class="sourceLineNo">357</span>                        public void remove() {<a name="line.357"></a>
+<span class="sourceLineNo">358</span>                                throw new UnsupportedOperationException();<a name="line.358"></a>
+<span class="sourceLineNo">359</span>                        }<a name="line.359"></a>
+<span class="sourceLineNo">360</span>                };<a name="line.360"></a>
+<span class="sourceLineNo">361</span>        }<a name="line.361"></a>
+<span class="sourceLineNo">362</span><a name="line.362"></a>
+<span class="sourceLineNo">363</span>        @Override<a name="line.363"></a>
+<span class="sourceLineNo">364</span>        public String toString() {<a name="line.364"></a>
+<span class="sourceLineNo">365</span>                return map.toString();<a name="line.365"></a>
+<span class="sourceLineNo">366</span>        }<a name="line.366"></a>
+<span class="sourceLineNo">367</span><a name="line.367"></a>
+<span class="sourceLineNo">368</span>        @Override<a name="line.368"></a>
+<span class="sourceLineNo">369</span>        public int hashCode() {<a name="line.369"></a>
+<span class="sourceLineNo">370</span>                return map.hashCode();<a name="line.370"></a>
+<span class="sourceLineNo">371</span>        }<a name="line.371"></a>
+<span class="sourceLineNo">372</span><a name="line.372"></a>
+<span class="sourceLineNo">373</span>        @Override<a name="line.373"></a>
+<span class="sourceLineNo">374</span>        public boolean equals(Object obj) {<a name="line.374"></a>
+<span class="sourceLineNo">375</span>                if (this == obj) return true;<a name="line.375"></a>
+<span class="sourceLineNo">376</span>                if (obj == null) return false;<a name="line.376"></a>
+<span class="sourceLineNo">377</span>                if (getClass() != obj.getClass()) return false;<a name="line.377"></a>
+<span class="sourceLineNo">378</span><a name="line.378"></a>
+<span class="sourceLineNo">379</span>                ListMultimap&lt;?, ?&gt; other = (ListMultimap&lt;?, ?&gt;) obj;<a name="line.379"></a>
+<span class="sourceLineNo">380</span>                return map.equals(other.map);<a name="line.380"></a>
+<span class="sourceLineNo">381</span>        }<a name="line.381"></a>
+<span class="sourceLineNo">382</span><a name="line.382"></a>
+<span class="sourceLineNo">383</span>        /**<a name="line.383"></a>
+<span class="sourceLineNo">384</span>         * Note: This class is a modified version of the<a name="line.384"></a>
+<span class="sourceLineNo">385</span>         * "AbstractMapBasedMultimap.WrappedList" class from the<a name="line.385"></a>
+<span class="sourceLineNo">386</span>         * &lt;a href="https://github.com/google/guava"&gt;Guava&lt;/a&gt; library.<a name="line.386"></a>
+<span class="sourceLineNo">387</span>         * <a name="line.387"></a>
+<span class="sourceLineNo">388</span>         * &lt;p&gt;<a name="line.388"></a>
+<span class="sourceLineNo">389</span>         * Collection decorator that stays in sync with the multimap values for a<a name="line.389"></a>
+<span class="sourceLineNo">390</span>         * key. There are two kinds of wrapped collections: full and subcollections.<a name="line.390"></a>
+<span class="sourceLineNo">391</span>         * Both have a delegate pointing to the underlying collection class.<a name="line.391"></a>
+<span class="sourceLineNo">392</span>         *<a name="line.392"></a>
+<span class="sourceLineNo">393</span>         * &lt;p&gt;<a name="line.393"></a>
+<span class="sourceLineNo">394</span>         * Full collections, identified by a null ancestor field, contain all<a name="line.394"></a>
+<span class="sourceLineNo">395</span>         * multimap values for a given key. Its delegate is a value in the<a name="line.395"></a>
+<span class="sourceLineNo">396</span>         * multimap's underlying {@link Map} whenever the delegate is non-empty. The<a name="line.396"></a>
+<span class="sourceLineNo">397</span>         * {@code refreshIfEmpty}, {@code removeIfEmpty}, and {@code addToMap}<a name="line.397"></a>
+<span class="sourceLineNo">398</span>         * methods ensure that the {@code WrappedList} and map remain consistent.<a name="line.398"></a>
 <span class="sourceLineNo">399</span>         *<a name="line.399"></a>
 <span class="sourceLineNo">400</span>         * &lt;p&gt;<a name="line.400"></a>
-<span class="sourceLineNo">401</span>         * Full collections, identified by a null ancestor field, contain all<a name="line.401"></a>
-<span class="sourceLineNo">402</span>         * multimap values for a given key. Its delegate is a value in the<a name="line.402"></a>
-<span class="sourceLineNo">403</span>         * multimap's underlying {@link Map} whenever the delegate is non-empty. The<a name="line.403"></a>
-<span class="sourceLineNo">404</span>         * {@code refreshIfEmpty}, {@code removeIfEmpty}, and {@code addToMap}<a name="line.404"></a>
-<span class="sourceLineNo">405</span>         * methods ensure that the {@code WrappedList} and map remain consistent.<a name="line.405"></a>
-<span class="sourceLineNo">406</span>         *<a name="line.406"></a>
-<span class="sourceLineNo">407</span>         * &lt;p&gt;<a name="line.407"></a>
-<span class="sourceLineNo">408</span>         * A subcollection, such as a sublist, contains some of the values for a<a name="line.408"></a>
-<span class="sourceLineNo">409</span>         * given key. Its ancestor field points to the full wrapped collection with<a name="line.409"></a>
-<span class="sourceLineNo">410</span>         * all values for the key. The subcollection {@code refreshIfEmpty},<a name="line.410"></a>
-<span class="sourceLineNo">411</span>         * {@code removeIfEmpty}, and {@code addToMap} methods call the<a name="line.411"></a>
-<span class="sourceLineNo">412</span>         * corresponding methods of the full wrapped collection.<a name="line.412"></a>
-<span class="sourceLineNo">413</span>         */<a name="line.413"></a>
-<span class="sourceLineNo">414</span>        private class WrappedList extends AbstractCollection&lt;V&gt; implements List&lt;V&gt; {<a name="line.414"></a>
-<span class="sourceLineNo">415</span>                final K key;<a name="line.415"></a>
-<span class="sourceLineNo">416</span>                List&lt;V&gt; delegate;<a name="line.416"></a>
-<span class="sourceLineNo">417</span>                final WrappedList ancestor;<a name="line.417"></a>
-<span class="sourceLineNo">418</span>                final List&lt;V&gt; ancestorDelegate;<a name="line.418"></a>
+<span class="sourceLineNo">401</span>         * A subcollection, such as a sublist, contains some of the values for a<a name="line.401"></a>
+<span class="sourceLineNo">402</span>         * given key. Its ancestor field points to the full wrapped collection with<a name="line.402"></a>
+<span class="sourceLineNo">403</span>         * all values for the key. The subcollection {@code refreshIfEmpty},<a name="line.403"></a>
+<span class="sourceLineNo">404</span>         * {@code removeIfEmpty}, and {@code addToMap} methods call the<a name="line.404"></a>
+<span class="sourceLineNo">405</span>         * corresponding methods of the full wrapped collection.<a name="line.405"></a>
+<span class="sourceLineNo">406</span>         */<a name="line.406"></a>
+<span class="sourceLineNo">407</span>        private class WrappedList extends AbstractCollection&lt;V&gt; implements List&lt;V&gt; {<a name="line.407"></a>
+<span class="sourceLineNo">408</span>                final K key;<a name="line.408"></a>
+<span class="sourceLineNo">409</span>                List&lt;V&gt; delegate;<a name="line.409"></a>
+<span class="sourceLineNo">410</span>                final WrappedList ancestor;<a name="line.410"></a>
+<span class="sourceLineNo">411</span>                final List&lt;V&gt; ancestorDelegate;<a name="line.411"></a>
+<span class="sourceLineNo">412</span><a name="line.412"></a>
+<span class="sourceLineNo">413</span>                WrappedList(K key, List&lt;V&gt; delegate, WrappedList ancestor) {<a name="line.413"></a>
+<span class="sourceLineNo">414</span>                        this.key = key;<a name="line.414"></a>
+<span class="sourceLineNo">415</span>                        this.delegate = delegate;<a name="line.415"></a>
+<span class="sourceLineNo">416</span>                        this.ancestor = ancestor;<a name="line.416"></a>
+<span class="sourceLineNo">417</span>                        this.ancestorDelegate = (ancestor == null) ? null : ancestor.getDelegate();<a name="line.417"></a>
+<span class="sourceLineNo">418</span>                }<a name="line.418"></a>
 <span class="sourceLineNo">419</span><a name="line.419"></a>
-<span class="sourceLineNo">420</span>                WrappedList(K key, List&lt;V&gt; delegate, WrappedList ancestor) {<a name="line.420"></a>
-<span class="sourceLineNo">421</span>                        this.key = key;<a name="line.421"></a>
-<span class="sourceLineNo">422</span>                        this.delegate = delegate;<a name="line.422"></a>
-<span class="sourceLineNo">423</span>                        this.ancestor = ancestor;<a name="line.423"></a>
-<span class="sourceLineNo">424</span>                        this.ancestorDelegate = (ancestor == null) ? null : ancestor.getDelegate();<a name="line.424"></a>
-<span class="sourceLineNo">425</span>                }<a name="line.425"></a>
-<span class="sourceLineNo">426</span><a name="line.426"></a>
-<span class="sourceLineNo">427</span>                public boolean addAll(int index, Collection&lt;? extends V&gt; collection) {<a name="line.427"></a>
-<span class="sourceLineNo">428</span>                        if (collection.isEmpty()) {<a name="line.428"></a>
-<span class="sourceLineNo">429</span>                                return false;<a name="line.429"></a>
-<span class="sourceLineNo">430</span>                        }<a name="line.430"></a>
-<span class="sourceLineNo">431</span>                        int oldSize = size(); // calls refreshIfEmpty<a name="line.431"></a>
-<span class="sourceLineNo">432</span>                        boolean changed = getDelegate().addAll(index, collection);<a name="line.432"></a>
-<span class="sourceLineNo">433</span>                        if (changed &amp;&amp; oldSize == 0) {<a name="line.433"></a>
-<span class="sourceLineNo">434</span>                                addToMap();<a name="line.434"></a>
-<span class="sourceLineNo">435</span>                        }<a name="line.435"></a>
-<span class="sourceLineNo">436</span>                        return changed;<a name="line.436"></a>
-<span class="sourceLineNo">437</span>                }<a name="line.437"></a>
-<span class="sourceLineNo">438</span><a name="line.438"></a>
-<span class="sourceLineNo">439</span>                public V get(int index) {<a name="line.439"></a>
-<span class="sourceLineNo">440</span>                        refreshIfEmpty();<a name="line.440"></a>
-<span class="sourceLineNo">441</span>                        return getDelegate().get(index);<a name="line.441"></a>
-<span class="sourceLineNo">442</span>                }<a name="line.442"></a>
-<span class="sourceLineNo">443</span><a name="line.443"></a>
-<span class="sourceLineNo">444</span>                public V set(int index, V element) {<a name="line.444"></a>
-<span class="sourceLineNo">445</span>                        refreshIfEmpty();<a name="line.445"></a>
-<span class="sourceLineNo">446</span>                        return getDelegate().set(index, element);<a name="line.446"></a>
-<span class="sourceLineNo">447</span>                }<a name="line.447"></a>
-<span class="sourceLineNo">448</span><a name="line.448"></a>
-<span class="sourceLineNo">449</span>                public void add(int index, V element) {<a name="line.449"></a>
-<span class="sourceLineNo">450</span>                        refreshIfEmpty();<a name="line.450"></a>
-<span class="sourceLineNo">451</span>                        boolean wasEmpty = getDelegate().isEmpty();<a name="line.451"></a>
-<span class="sourceLineNo">452</span>                        getDelegate().add(index, element);<a name="line.452"></a>
-<span class="sourceLineNo">453</span>                        if (wasEmpty) {<a name="line.453"></a>
-<span class="sourceLineNo">454</span>                                addToMap();<a name="line.454"></a>
-<span class="sourceLineNo">455</span>                        }<a name="line.455"></a>
+<span class="sourceLineNo">420</span>                public boolean addAll(int index, Collection&lt;? extends V&gt; collection) {<a name="line.420"></a>
+<span class="sourceLineNo">421</span>                        if (collection.isEmpty()) {<a name="line.421"></a>
+<span class="sourceLineNo">422</span>                                return false;<a name="line.422"></a>
+<span class="sourceLineNo">423</span>                        }<a name="line.423"></a>
+<span class="sourceLineNo">424</span>                        int oldSize = size(); // calls refreshIfEmpty<a name="line.424"></a>
+<span class="sourceLineNo">425</span>                        boolean changed = getDelegate().addAll(index, collection);<a name="line.425"></a>
+<span class="sourceLineNo">426</span>                        if (changed &amp;&amp; oldSize == 0) {<a name="line.426"></a>
+<span class="sourceLineNo">427</span>                                addToMap();<a name="line.427"></a>
+<span class="sourceLineNo">428</span>                        }<a name="line.428"></a>
+<span class="sourceLineNo">429</span>                        return changed;<a name="line.429"></a>
+<span class="sourceLineNo">430</span>                }<a name="line.430"></a>
+<span class="sourceLineNo">431</span><a name="line.431"></a>
+<span class="sourceLineNo">432</span>                public V get(int index) {<a name="line.432"></a>
+<span class="sourceLineNo">433</span>                        refreshIfEmpty();<a name="line.433"></a>
+<span class="sourceLineNo">434</span>                        return getDelegate().get(index);<a name="line.434"></a>
+<span class="sourceLineNo">435</span>                }<a name="line.435"></a>
+<span class="sourceLineNo">436</span><a name="line.436"></a>
+<span class="sourceLineNo">437</span>                public V set(int index, V element) {<a name="line.437"></a>
+<span class="sourceLineNo">438</span>                        refreshIfEmpty();<a name="line.438"></a>
+<span class="sourceLineNo">439</span>                        return getDelegate().set(index, element);<a name="line.439"></a>
+<span class="sourceLineNo">440</span>                }<a name="line.440"></a>
+<span class="sourceLineNo">441</span><a name="line.441"></a>
+<span class="sourceLineNo">442</span>                public void add(int index, V element) {<a name="line.442"></a>
+<span class="sourceLineNo">443</span>                        refreshIfEmpty();<a name="line.443"></a>
+<span class="sourceLineNo">444</span>                        boolean wasEmpty = getDelegate().isEmpty();<a name="line.444"></a>
+<span class="sourceLineNo">445</span>                        getDelegate().add(index, element);<a name="line.445"></a>
+<span class="sourceLineNo">446</span>                        if (wasEmpty) {<a name="line.446"></a>
+<span class="sourceLineNo">447</span>                                addToMap();<a name="line.447"></a>
+<span class="sourceLineNo">448</span>                        }<a name="line.448"></a>
+<span class="sourceLineNo">449</span>                }<a name="line.449"></a>
+<span class="sourceLineNo">450</span><a name="line.450"></a>
+<span class="sourceLineNo">451</span>                public V remove(int index) {<a name="line.451"></a>
+<span class="sourceLineNo">452</span>                        refreshIfEmpty();<a name="line.452"></a>
+<span class="sourceLineNo">453</span>                        V value = getDelegate().remove(index);<a name="line.453"></a>
+<span class="sourceLineNo">454</span>                        removeIfEmpty();<a name="line.454"></a>
+<span class="sourceLineNo">455</span>                        return value;<a name="line.455"></a>
 <span class="sourceLineNo">456</span>                }<a name="line.456"></a>
 <span class="sourceLineNo">457</span><a name="line.457"></a>
-<span class="sourceLineNo">458</span>                public V remove(int index) {<a name="line.458"></a>
+<span class="sourceLineNo">458</span>                public int indexOf(Object o) {<a name="line.458"></a>
 <span class="sourceLineNo">459</span>                        refreshIfEmpty();<a name="line.459"></a>
-<span class="sourceLineNo">460</span>                        V value = getDelegate().remove(index);<a name="line.460"></a>
-<span class="sourceLineNo">461</span>                        removeIfEmpty();<a name="line.461"></a>
-<span class="sourceLineNo">462</span>                        return value;<a name="line.462"></a>
-<span class="sourceLineNo">463</span>                }<a name="line.463"></a>
-<span class="sourceLineNo">464</span><a name="line.464"></a>
-<span class="sourceLineNo">465</span>                public int indexOf(Object o) {<a name="line.465"></a>
-<span class="sourceLineNo">466</span>                        refreshIfEmpty();<a name="line.466"></a>
-<span class="sourceLineNo">467</span>                        return getDelegate().indexOf(o);<a name="line.467"></a>
-<span class="sourceLineNo">468</span>                }<a name="line.468"></a>
-<span class="sourceLineNo">469</span><a name="line.469"></a>
-<span class="sourceLineNo">470</span>                public int lastIndexOf(Object o) {<a name="line.470"></a>
-<span class="sourceLineNo">471</span>                        refreshIfEmpty();<a name="line.471"></a>
-<span class="sourceLineNo">472</span>                        return getDelegate().lastIndexOf(o);<a name="line.472"></a>
-<span class="sourceLineNo">473</span>                }<a name="line.473"></a>
-<span class="sourceLineNo">474</span><a name="line.474"></a>
-<span class="sourceLineNo">475</span>                public ListIterator&lt;V&gt; listIterator() {<a name="line.475"></a>
-<span class="sourceLineNo">476</span>                        refreshIfEmpty();<a name="line.476"></a>
-<span class="sourceLineNo">477</span>                        return new WrappedListIterator();<a name="line.477"></a>
-<span class="sourceLineNo">478</span>                }<a name="line.478"></a>
-<span class="sourceLineNo">479</span><a name="line.479"></a>
-<span class="sourceLineNo">480</span>                public ListIterator&lt;V&gt; listIterator(int index) {<a name="line.480"></a>
-<span class="sourceLineNo">481</span>                        refreshIfEmpty();<a name="line.481"></a>
-<span class="sourceLineNo">482</span>                        return new WrappedListIterator(index);<a name="line.482"></a>
-<span class="sourceLineNo">483</span>                }<a name="line.483"></a>
-<span class="sourceLineNo">484</span><a name="line.484"></a>
-<span class="sourceLineNo">485</span>                public List&lt;V&gt; subList(int fromIndex, int toIndex) {<a name="line.485"></a>
-<span class="sourceLineNo">486</span>                        refreshIfEmpty();<a name="line.486"></a>
-<span class="sourceLineNo">487</span>                        return new WrappedList(getKey(), getDelegate().subList(fromIndex, toIndex), (getAncestor() == null) ? this : getAncestor());<a name="line.487"></a>
-<span class="sourceLineNo">488</span>                }<a name="line.488"></a>
-<span class="sourceLineNo">489</span><a name="line.489"></a>
-<span class="sourceLineNo">490</span>                /**<a name="line.490"></a>
-<span class="sourceLineNo">491</span>                 * If the delegate collection is empty, but the multimap has values for<a name="line.491"></a>
-<span class="sourceLineNo">492</span>                 * the key, replace the delegate with the new collection for the key.<a name="line.492"></a>
-<span class="sourceLineNo">493</span>                 *<a name="line.493"></a>
-<span class="sourceLineNo">494</span>                 * &lt;p&gt;<a name="line.494"></a>
-<span class="sourceLineNo">495</span>                 * For a subcollection, refresh its ancestor and validate that the<a name="line.495"></a>
-<span class="sourceLineNo">496</span>                 * ancestor delegate hasn't changed.<a name="line.496"></a>
-<span class="sourceLineNo">497</span>                 */<a name="line.497"></a>
-<span class="sourceLineNo">498</span>                void refreshIfEmpty() {<a name="line.498"></a>
-<span class="sourceLineNo">499</span>                        if (ancestor != null) {<a name="line.499"></a>
-<span class="sourceLineNo">500</span>                                ancestor.refreshIfEmpty();<a name="line.500"></a>
-<span class="sourceLineNo">501</span>                                if (ancestor.getDelegate() != ancestorDelegate) {<a name="line.501"></a>
-<span class="sourceLineNo">502</span>                                        throw new ConcurrentModificationException();<a name="line.502"></a>
-<span class="sourceLineNo">503</span>                                }<a name="line.503"></a>
-<span class="sourceLineNo">504</span>                        } else if (delegate.isEmpty()) {<a name="line.504"></a>
-<span class="sourceLineNo">505</span>                                List&lt;V&gt; newDelegate = map.get(key);<a name="line.505"></a>
-<span class="sourceLineNo">506</span>                                if (newDelegate != null) {<a name="line.506"></a>
-<span class="sourceLineNo">507</span>                                        delegate = newDelegate;<a name="line.507"></a>
-<span class="sourceLineNo">508</span>                                }<a name="line.508"></a>
-<span class="sourceLineNo">509</span>                        }<a name="line.509"></a>
-<span class="sourceLineNo">510</span>                }<a name="line.510"></a>
-<span class="sourceLineNo">511</span><a name="line.511"></a>
-<span class="sourceLineNo">512</span>                /**<a name="line.512"></a>
-<span class="sourceLineNo">513</span>                 * If collection is empty, remove it from<a name="line.513"></a>
-<span class="sourceLineNo">514</span>                 * {@code AbstractMapBasedMultimap.this.map}. For subcollections, check<a name="line.514"></a>
-<span class="sourceLineNo">515</span>                 * whether the ancestor collection is empty.<a name="line.515"></a>
-<span class="sourceLineNo">516</span>                 */<a name="line.516"></a>
-<span class="sourceLineNo">517</span>                void removeIfEmpty() {<a name="line.517"></a>
-<span class="sourceLineNo">518</span>                        if (ancestor != null) {<a name="line.518"></a>
-<span class="sourceLineNo">519</span>                                ancestor.removeIfEmpty();<a name="line.519"></a>
-<span class="sourceLineNo">520</span>                        } else if (delegate.isEmpty()) {<a name="line.520"></a>
-<span class="sourceLineNo">521</span>                                map.remove(key);<a name="line.521"></a>
-<span class="sourceLineNo">522</span>                        }<a name="line.522"></a>
-<span class="sourceLineNo">523</span>                }<a name="line.523"></a>
-<span class="sourceLineNo">524</span><a name="line.524"></a>
-<span class="sourceLineNo">525</span>                K getKey() {<a name="line.525"></a>
-<span class="sourceLineNo">526</span>                        return key;<a name="line.526"></a>
-<span class="sourceLineNo">527</span>                }<a name="line.527"></a>
-<span class="sourceLineNo">528</span><a name="line.528"></a>
-<span class="sourceLineNo">529</span>                /**<a name="line.529"></a>
-<span class="sourceLineNo">530</span>                 * Add the delegate to the map. Other {@code WrappedCollection} methods<a name="line.530"></a>
-<span class="sourceLineNo">531</span>                 * should call this method after adding elements to a previously empty<a name="line.531"></a>
-<span class="sourceLineNo">532</span>                 * collection.<a name="line.532"></a>
-<span class="sourceLineNo">533</span>                 *<a name="line.533"></a>
-<span class="sourceLineNo">534</span>                 * &lt;p&gt;<a name="line.534"></a>
-<span class="sourceLineNo">535</span>                 * Subcollection add the ancestor's delegate instead.<a name="line.535"></a>
-<span class="sourceLineNo">536</span>                 */<a name="line.536"></a>
-<span class="sourceLineNo">537</span>                void addToMap() {<a name="line.537"></a>
-<span class="sourceLineNo">538</span>                        if (ancestor != null) {<a name="line.538"></a>
-<span class="sourceLineNo">539</span>                                ancestor.addToMap();<a name="line.539"></a>
-<span class="sourceLineNo">540</span>                        } else {<a name="line.540"></a>
-<span class="sourceLineNo">541</span>                                map.put(key, delegate);<a name="line.541"></a>
-<span class="sourceLineNo">542</span>                        }<a name="line.542"></a>
-<span class="sourceLineNo">543</span>                }<a name="line.543"></a>
-<span class="sourceLineNo">544</span><a name="line.544"></a>
-<span class="sourceLineNo">545</span>                @Override<a name="line.545"></a>
-<span class="sourceLineNo">546</span>                public int size() {<a name="line.546"></a>
-<span class="sourceLineNo">547</span>                        refreshIfEmpty();<a name="line.547"></a>
-<span class="sourceLineNo">548</span>                        return delegate.size();<a name="line.548"></a>
-<span class="sourceLineNo">549</span>                }<a name="line.549"></a>
-<span class="sourceLineNo">550</span><a name="line.550"></a>
-<span class="sourceLineNo">551</span>                @Override<a name="line.551"></a>
-<span class="sourceLineNo">552</span>                public boolean equals(Object object) {<a name="line.552"></a>
-<span class="sourceLineNo">553</span>                        if (object == this) {<a name="line.553"></a>
-<span class="sourceLineNo">554</span>                                return true;<a name="line.554"></a>
-<span class="sourceLineNo">555</span>                        }<a name="line.555"></a>
-<span class="sourceLineNo">556</span>                        refreshIfEmpty();<a name="line.556"></a>
-<span class="sourceLineNo">557</span>                        return delegate.equals(object);<a name="line.557"></a>
-<span class="sourceLineNo">558</span>                }<a name="line.558"></a>
-<span class="sourceLineNo">559</span><a name="line.559"></a>
-<span class="sourceLineNo">560</span>                @Override<a name="line.560"></a>
-<span class="sourceLineNo">561</span>                public int hashCode() {<a name="line.561"></a>
-<span class="sourceLineNo">562</span>                        refreshIfEmpty();<a name="line.562"></a>
-<span class="sourceLineNo">563</span>                        return delegate.hashCode();<a name="line.563"></a>
-<span class="sourceLineNo">564</span>                }<a name="line.564"></a>
-<span class="sourceLineNo">565</span><a name="line.565"></a>
-<span class="sourceLineNo">566</span>                @Override<a name="line.566"></a>
-<span class="sourceLineNo">567</span>                public String toString() {<a name="line.567"></a>
-<span class="sourceLineNo">568</span>                        refreshIfEmpty();<a name="line.568"></a>
-<span class="sourceLineNo">569</span>                        return delegate.toString();<a name="line.569"></a>
-<span class="sourceLineNo">570</span>                }<a name="line.570"></a>
-<span class="sourceLineNo">571</span><a name="line.571"></a>
-<span class="sourceLineNo">572</span>                List&lt;V&gt; getDelegate() {<a name="line.572"></a>
-<span class="sourceLineNo">573</span>                        return delegate;<a name="line.573"></a>
-<span class="sourceLineNo">574</span>                }<a name="line.574"></a>
-<span class="sourceLineNo">575</span><a name="line.575"></a>
-<span class="sourceLineNo">576</span>                @Override<a name="line.576"></a>
-<span class="sourceLineNo">577</span>                public Iterator&lt;V&gt; iterator() {<a name="line.577"></a>
-<span class="sourceLineNo">578</span>                        refreshIfEmpty();<a name="line.578"></a>
-<span class="sourceLineNo">579</span>                        return new WrappedListIterator();<a name="line.579"></a>
-<span class="sourceLineNo">580</span>                }<a name="line.580"></a>
-<span class="sourceLineNo">581</span><a name="line.581"></a>
-<span class="sourceLineNo">582</span>                @Override<a name="line.582"></a>
-<span class="sourceLineNo">583</span>                public boolean add(V value) {<a name="line.583"></a>
-<span class="sourceLineNo">584</span>                        refreshIfEmpty();<a name="line.584"></a>
-<span class="sourceLineNo">585</span>                        boolean wasEmpty = delegate.isEmpty();<a name="line.585"></a>
-<span class="sourceLineNo">586</span>                        boolean changed = delegate.add(value);<a name="line.586"></a>
-<span class="sourceLineNo">587</span>                        if (changed &amp;&amp; wasEmpty) {<a name="line.587"></a>
-<span class="sourceLineNo">588</span>                                addToMap();<a name="line.588"></a>
-<span class="sourceLineNo">589</span>                        }<a name="line.589"></a>
-<span class="sourceLineNo">590</span>                        return changed;<a name="line.590"></a>
-<span class="sourceLineNo">591</span>                }<a name="line.591"></a>
-<span class="sourceLineNo">592</span><a name="line.592"></a>
-<span class="sourceLineNo">593</span>                WrappedList getAncestor() {<a name="line.593"></a>
-<span class="sourceLineNo">594</span>                        return ancestor;<a name="line.594"></a>
-<span class="sourceLineNo">595</span>                }<a name="line.595"></a>
-<span class="sourceLineNo">596</span><a name="line.596"></a>
-<span class="sourceLineNo">597</span>                // The following methods are provided for better performance.<a name="line.597"></a>
-<span class="sourceLineNo">598</span><a name="line.598"></a>
-<span class="sourceLineNo">599</span>                @Override<a name="line.599"></a>
-<span class="sourceLineNo">600</span>                public boolean addAll(Collection&lt;? extends V&gt; collection) {<a name="line.600"></a>
-<span class="sourceLineNo">601</span>                        if (collection.isEmpty()) {<a name="line.601"></a>
-<span class="sourceLineNo">602</span>                                return false;<a name="line.602"></a>
-<span class="sourceLineNo">603</span>                        }<a name="line.603"></a>
-<span class="sourceLineNo">604</span>                        int oldSize = size(); // calls refreshIfEmpty<a name="line.604"></a>
-<span class="sourceLineNo">605</span>                        boolean changed = delegate.addAll(collection);<a name="line.605"></a>
-<span class="sourceLineNo">606</span>                        if (changed &amp;&amp; oldSize == 0) {<a name="line.606"></a>
-<span class="sourceLineNo">607</span>                                addToMap();<a name="line.607"></a>
-<span class="sourceLineNo">608</span>                        }<a name="line.608"></a>
-<span class="sourceLineNo">609</span>                        return changed;<a name="line.609"></a>
-<span class="sourceLineNo">610</span>                }<a name="line.610"></a>
-<span class="sourceLineNo">611</span><a name="line.611"></a>
-<span class="sourceLineNo">612</span>                @Override<a name="line.612"></a>
-<span class="sourceLineNo">613</span>                public boolean contains(Object o) {<a name="line.613"></a>
-<span class="sourceLineNo">614</span>                        refreshIfEmpty();<a name="line.614"></a>
-<span class="sourceLineNo">615</span>                        return delegate.contains(o);<a name="line.615"></a>
-<span class="sourceLineNo">616</span>                }<a name="line.616"></a>
-<span class="sourceLineNo">617</span><a name="line.617"></a>
-<span class="sourceLineNo">618</span>                @Override<a name="line.618"></a>
-<span class="sourceLineNo">619</span>                public boolean containsAll(Collection&lt;?&gt; c) {<a name="line.619"></a>
-<span class="sourceLineNo">620</span>                        refreshIfEmpty();<a name="line.620"></a>
-<span class="sourceLineNo">621</span>                        return delegate.containsAll(c);<a name="line.621"></a>
-<span class="sourceLineNo">622</span>                }<a name="line.622"></a>
-<span class="sourceLineNo">623</span><a name="line.623"></a>
-<span class="sourceLineNo">624</span>                @Override<a name="line.624"></a>
-<span class="sourceLineNo">625</span>                public void clear() {<a name="line.625"></a>
-<span class="sourceLineNo">626</span>                        int oldSize = size(); // calls refreshIfEmpty<a name="line.626"></a>
-<span class="sourceLineNo">627</span>                        if (oldSize == 0) {<a name="line.627"></a>
-<span class="sourceLineNo">628</span>                                return;<a name="line.628"></a>
-<span class="sourceLineNo">629</span>                        }<a name="line.629"></a>
-<span class="sourceLineNo">630</span>                        delegate.clear();<a name="line.630"></a>
-<span class="sourceLineNo">631</span>                        removeIfEmpty(); // maybe shouldn't be removed if this is a sublist<a name="line.631"></a>
-<span class="sourceLineNo">632</span>                }<a name="line.632"></a>
-<span class="sourceLineNo">633</span><a name="line.633"></a>
-<span class="sourceLineNo">634</span>                @Override<a name="line.634"></a>
-<span class="sourceLineNo">635</span>                public boolean remove(Object o) {<a name="line.635"></a>
-<span class="sourceLineNo">636</span>                        refreshIfEmpty();<a name="line.636"></a>
-<span class="sourceLineNo">637</span>                        boolean changed = delegate.remove(o);<a name="line.637"></a>
-<span class="sourceLineNo">638</span>                        if (changed) {<a name="line.638"></a>
-<span class="sourceLineNo">639</span>                                removeIfEmpty();<a name="line.639"></a>
-<span class="sourceLineNo">640</span>                        }<a name="line.640"></a>
-<span class="sourceLineNo">641</span>                        return changed;<a name="line.641"></a>
-<span class="sourceLineNo">642</span>                }<a name="line.642"></a>
-<span class="sourceLineNo">643</span><a name="line.643"></a>
-<span class="sourceLineNo">644</span>                @Override<a name="line.644"></a>
-<span class="sourceLineNo">645</span>                public boolean removeAll(Collection&lt;?&gt; collection) {<a name="line.645"></a>
-<span class="sourceLineNo">646</span>                        if (collection.isEmpty()) {<a name="line.646"></a>
-<span class="sourceLineNo">647</span>                                return false;<a name="line.647"></a>
-<span class="sourceLineNo">648</span>                        }<a name="line.648"></a>
-<span class="sourceLineNo">649</span>                        refreshIfEmpty();<a name="line.649"></a>
-<span class="sourceLineNo">650</span>                        boolean changed = delegate.removeAll(collection);<a name="line.650"></a>
-<span class="sourceLineNo">651</span>                        if (changed) {<a name="line.651"></a>
-<span class="sourceLineNo">652</span>                                removeIfEmpty();<a name="line.652"></a>
-<span class="sourceLineNo">653</span>                        }<a name="line.653"></a>
-<span class="sourceLineNo">654</span>                        return changed;<a name="line.654"></a>
-<span class="sourceLineNo">655</span>                }<a name="line.655"></a>
-<span class="sourceLineNo">656</span><a name="line.656"></a>
-<span class="sourceLineNo">657</span>                @Override<a name="line.657"></a>
-<span class="sourceLineNo">658</span>                public boolean retainAll(Collection&lt;?&gt; c) {<a name="line.658"></a>
-<span class="sourceLineNo">659</span>                        refreshIfEmpty();<a name="line.659"></a>
-<span class="sourceLineNo">660</span>                        boolean changed = delegate.retainAll(c);<a name="line.660"></a>
-<span class="sourceLineNo">661</span>                        if (changed) {<a name="line.661"></a>
-<span class="sourceLineNo">662</span>                                removeIfEmpty();<a name="line.662"></a>
-<span class="sourceLineNo">663</span>                        }<a name="line.663"></a>
-<span class="sourceLineNo">664</span>                        return changed;<a name="line.664"></a>
-<span class="sourceLineNo">665</span>                }<a name="line.665"></a>
-<span class="sourceLineNo">666</span><a name="line.666"></a>
-<span class="sourceLineNo">667</span>                /** ListIterator decorator. */<a name="line.667"></a>
-<span class="sourceLineNo">668</span>                private class WrappedListIterator implements ListIterator&lt;V&gt; {<a name="line.668"></a>
-<span class="sourceLineNo">669</span>                        final ListIterator&lt;V&gt; delegateIterator;<a name="line.669"></a>
-<span class="sourceLineNo">670</span>                        final List&lt;V&gt; originalDelegate = delegate;<a name="line.670"></a>
-<span class="sourceLineNo">671</span><a name="line.671"></a>
-<span class="sourceLineNo">672</span>                        WrappedListIterator() {<a name="line.672"></a>
-<span class="sourceLineNo">673</span>                                delegateIterator = delegate.listIterator();<a name="line.673"></a>
-<span class="sourceLineNo">674</span>                        }<a name="line.674"></a>
-<span class="sourceLineNo">675</span><a name="line.675"></a>
-<span class="sourceLineNo">676</span>                        public WrappedListIterator(int index) {<a name="line.676"></a>
-<span class="sourceLineNo">677</span>                                delegateIterator = delegate.listIterator(index);<a name="line.677"></a>
-<span class="sourceLineNo">678</span>                        }<a name="line.678"></a>
-<span class="sourceLineNo">679</span><a name="line.679"></a>
-<span class="sourceLineNo">680</span>                        public boolean hasPrevious() {<a name="line.680"></a>
-<span class="sourceLineNo">681</span>                                return getDelegateIterator().hasPrevious();<a name="line.681"></a>
-<span class="sourceLineNo">682</span>                        }<a name="line.682"></a>
-<span class="sourceLineNo">683</span><a name="line.683"></a>
-<span class="sourceLineNo">684</span>                        public V previous() {<a name="line.684"></a>
-<span class="sourceLineNo">685</span>                                return getDelegateIterator().previous();<a name="line.685"></a>
-<span class="sourceLineNo">686</span>                        }<a name="line.686"></a>
-<span class="sourceLineNo">687</span><a name="line.687"></a>
-<span class="sourceLineNo">688</span>                        public int nextIndex() {<a name="line.688"></a>
-<span class="sourceLineNo">689</span>                                return getDelegateIterator().nextIndex();<a name="line.689"></a>
-<span class="sourceLineNo">690</span>                        }<a name="line.690"></a>
-<span class="sourceLineNo">691</span><a name="line.691"></a>
-<span class="sourceLineNo">692</span>                        public int previousIndex() {<a name="line.692"></a>
-<span class="sourceLineNo">693</span>                                return getDelegateIterator().previousIndex();<a name="line.693"></a>
-<span class="sourceLineNo">694</span>                        }<a name="line.694"></a>
-<span class="sourceLineNo">695</span><a name="line.695"></a>
-<span class="sourceLineNo">696</span>                        public void set(V value) {<a name="line.696"></a>
-<span class="sourceLineNo">697</span>                                getDelegateIterator().set(value);<a name="line.697"></a>
-<span class="sourceLineNo">698</span>                        }<a name="line.698"></a>
-<span class="sourceLineNo">699</span><a name="line.699"></a>
-<span class="sourceLineNo">700</span>                        public void add(V value) {<a name="line.700"></a>
-<span class="sourceLineNo">701</span>                                boolean wasEmpty = isEmpty();<a name="line.701"></a>
-<span class="sourceLineNo">702</span>                                getDelegateIterator().add(value);<a name="line.702"></a>
-<span class="sourceLineNo">703</span>                                if (wasEmpty) {<a name="line.703"></a>
-<span class="sourceLineNo">704</span>                                        addToMap();<a name="line.704"></a>
-<span class="sourceLineNo">705</span>                                }<a name="line.705"></a>
-<span class="sourceLineNo">706</span>                        }<a name="line.706"></a>
-<span class="sourceLineNo">707</span><a name="line.707"></a>
-<span class="sourceLineNo">708</span>                        /**<a name="line.708"></a>
-<span class="sourceLineNo">709</span>                         * If the delegate changed since the iterator was created, the<a name="line.709"></a>
-<span class="sourceLineNo">710</span>                         * iterator is no longer valid.<a name="line.710"></a>
-<span class="sourceLineNo">711</span>                         */<a name="line.711"></a>
-<span class="sourceLineNo">712</span>                        void validateIterator() {<a name="line.712"></a>
-<span class="sourceLineNo">713</span>                                refreshIfEmpty();<a name="line.713"></a>
-<span class="sourceLineNo">714</span>                                if (delegate != originalDelegate) {<a name="line.714"></a>
-<span class="sourceLineNo">715</span>                                        throw new ConcurrentModificationException();<a name="line.715"></a>
-<span class="sourceLineNo">716</span>                                }<a name="line.716"></a>
-<span class="sourceLineNo">717</span>                        }<a name="line.717"></a>
-<span class="sourceLineNo">718</span><a name="line.718"></a>
-<span class="sourceLineNo">719</span>                        public boolean hasNext() {<a name="line.719"></a>
-<span class="sourceLineNo">720</span>                                validateIterator();<a name="line.720"></a>
-<span class="sourceLineNo">721</span>                                return delegateIterator.hasNext();<a name="line.721"></a>
-<span class="sourceLineNo">722</span>                        }<a name="line.722"></a>
-<span class="sourceLineNo">723</span><a name="line.723"></a>
-<span class="sourceLineNo">724</span>                        public V next() {<a name="line.724"></a>
-<span class="sourceLineNo">725</span>                                validateIterator();<a name="line.725"></a>
-<span class="sourceLineNo">726</span>                                return delegateIterator.next();<a name="line.726"></a>
-<span class="sourceLineNo">727</span>                        }<a name="line.727"></a>
-<span class="sourceLineNo">728</span><a name="line.728"></a>
-<span class="sourceLineNo">729</span>                        public void remove() {<a name="line.729"></a>
-<span class="sourceLineNo">730</span>                                delegateIterator.remove();<a name="line.730"></a>
-<span class="sourceLineNo">731</span>                                removeIfEmpty();<a name="line.731"></a>
-<span class="sourceLineNo">732</span>                        }<a name="line.732"></a>
-<span class="sourceLineNo">733</span><a name="line.733"></a>
-<span class="sourceLineNo">734</span>                        ListIterator&lt;V&gt; getDelegateIterator() {<a name="line.734"></a>
-<span class="sourceLineNo">735</span>                                validateIterator();<a name="line.735"></a>
-<span class="sourceLineNo">736</span>                                return delegateIterator;<a name="line.736"></a>
-<span class="sourceLineNo">737</span>                        }<a name="line.737"></a>
-<span class="sourceLineNo">738</span>                }<a name="line.738"></a>
-<span class="sourceLineNo">739</span>        }<a name="line.739"></a>
-<span class="sourceLineNo">740</span>}<a name="line.740"></a>
+<span class="sourceLineNo">460</span>                        return getDelegate().indexOf(o);<a name="line.460"></a>
+<span class="sourceLineNo">461</span>                }<a name="line.461"></a>
+<span class="sourceLineNo">462</span><a name="line.462"></a>
+<span class="sourceLineNo">463</span>                public int lastIndexOf(Object o) {<a name="line.463"></a>
+<span class="sourceLineNo">464</span>                        refreshIfEmpty();<a name="line.464"></a>
+<span class="sourceLineNo">465</span>                        return getDelegate().lastIndexOf(o);<a name="line.465"></a>
+<span class="sourceLineNo">466</span>                }<a name="line.466"></a>
+<span class="sourceLineNo">467</span><a name="line.467"></a>
+<span class="sourceLineNo">468</span>                public ListIterator&lt;V&gt; listIterator() {<a name="line.468"></a>
+<span class="sourceLineNo">469</span>                        refreshIfEmpty();<a name="line.469"></a>
+<span class="sourceLineNo">470</span>                        return new WrappedListIterator();<a name="line.470"></a>
+<span class="sourceLineNo">471</span>                }<a name="line.471"></a>
+<span class="sourceLineNo">472</span><a name="line.472"></a>
+<span class="sourceLineNo">473</span>                public ListIterator&lt;V&gt; listIterator(int index) {<a name="line.473"></a>
+<span class="sourceLineNo">474</span>                        refreshIfEmpty();<a name="line.474"></a>
+<span class="sourceLineNo">475</span>                        return new WrappedListIterator(index);<a name="line.475"></a>
+<span class="sourceLineNo">476</span>                }<a name="line.476"></a>
+<span class="sourceLineNo">477</span><a name="line.477"></a>
+<span class="sourceLineNo">478</span>                public List&lt;V&gt; subList(int fromIndex, int toIndex) {<a name="line.478"></a>
+<span class="sourceLineNo">479</span>                        refreshIfEmpty();<a name="line.479"></a>
+<span class="sourceLineNo">480</span>                        return new WrappedList(getKey(), getDelegate().subList(fromIndex, toIndex), (getAncestor() == null) ? this : getAncestor());<a name="line.480"></a>
+<span class="sourceLineNo">481</span>                }<a name="line.481"></a>
+<span class="sourceLineNo">482</span><a name="line.482"></a>
+<span class="sourceLineNo">483</span>                /**<a name="line.483"></a>
+<span class="sourceLineNo">484</span>                 * If the delegate collection is empty, but the multimap has values for<a name="line.484"></a>
+<span class="sourceLineNo">485</span>                 * the key, replace the delegate with the new collection for the key.<a name="line.485"></a>
+<span class="sourceLineNo">486</span>                 *<a name="line.486"></a>
+<span class="sourceLineNo">487</span>                 * &lt;p&gt;<a name="line.487"></a>
+<span class="sourceLineNo">488</span>                 * For a subcollection, refresh its ancestor and validate that the<a name="line.488"></a>
+<span class="sourceLineNo">489</span>                 * ancestor delegate hasn't changed.<a name="line.489"></a>
+<span class="sourceLineNo">490</span>                 */<a name="line.490"></a>
+<span class="sourceLineNo">491</span>                void refreshIfEmpty() {<a name="line.491"></a>
+<span class="sourceLineNo">492</span>                        if (ancestor != null) {<a name="line.492"></a>
+<span class="sourceLineNo">493</span>                                ancestor.refreshIfEmpty();<a name="line.493"></a>
+<span class="sourceLineNo">494</span>                                if (ancestor.getDelegate() != ancestorDelegate) {<a name="line.494"></a>
+<span class="sourceLineNo">495</span>                                        throw new ConcurrentModificationException();<a name="line.495"></a>
+<span class="sourceLineNo">496</span>                                }<a name="line.496"></a>
+<span class="sourceLineNo">497</span>                        } else if (delegate.isEmpty()) {<a name="line.497"></a>
+<span class="sourceLineNo">498</span>                                List&lt;V&gt; newDelegate = map.get(key);<a name="line.498"></a>
+<span class="sourceLineNo">499</span>                                if (newDelegate != null) {<a name="line.499"></a>
+<span class="sourceLineNo">500</span>                                        delegate = newDelegate;<a name="line.500"></a>
+<span class="sourceLineNo">501</span>                                }<a name="line.501"></a>
+<span class="sourceLineNo">502</span>                        }<a name="line.502"></a>
+<span class="sourceLineNo">503</span>                }<a name="line.503"></a>
+<span class="sourceLineNo">504</span><a name="line.504"></a>
+<span class="sourceLineNo">505</span>                /**<a name="line.505"></a>
+<span class="sourceLineNo">506</span>                 * If collection is empty, remove it from<a name="line.506"></a>
+<span class="sourceLineNo">507</span>                 * {@code AbstractMapBasedMultimap.this.map}. For subcollections, check<a name="line.507"></a>
+<span class="sourceLineNo">508</span>                 * whether the ancestor collection is empty.<a name="line.508"></a>
+<span class="sourceLineNo">509</span>                 */<a name="line.509"></a>
+<span class="sourceLineNo">510</span>                void removeIfEmpty() {<a name="line.510"></a>
+<span class="sourceLineNo">511</span>                        if (ancestor != null) {<a name="line.511"></a>
+<span class="sourceLineNo">512</span>                                ancestor.removeIfEmpty();<a name="line.512"></a>
+<span class="sourceLineNo">513</span>                        } else if (delegate.isEmpty()) {<a name="line.513"></a>
+<span class="sourceLineNo">514</span>                                map.remove(key);<a name="line.514"></a>
+<span class="sourceLineNo">515</span>                        }<a name="line.515"></a>
+<span class="sourceLineNo">516</span>                }<a name="line.516"></a>
+<span class="sourceLineNo">517</span><a name="line.517"></a>
+<span class="sourceLineNo">518</span>                K getKey() {<a name="line.518"></a>
+<span class="sourceLineNo">519</span>                        return key;<a name="line.519"></a>
+<span class="sourceLineNo">520</span>                }<a name="line.520"></a>
+<span class="sourceLineNo">521</span><a name="line.521"></a>
+<span class="sourceLineNo">522</span>                /**<a name="line.522"></a>
+<span class="sourceLineNo">523</span>                 * Add the delegate to the map. Other {@code WrappedCollection} methods<a name="line.523"></a>
+<span class="sourceLineNo">524</span>                 * should call this method after adding elements to a previously empty<a name="line.524"></a>
+<span class="sourceLineNo">525</span>                 * collection.<a name="line.525"></a>
+<span class="sourceLineNo">526</span>                 *<a name="line.526"></a>
+<span class="sourceLineNo">527</span>                 * &lt;p&gt;<a name="line.527"></a>
+<span class="sourceLineNo">528</span>                 * Subcollection add the ancestor's delegate instead.<a name="line.528"></a>
+<span class="sourceLineNo">529</span>                 */<a name="line.529"></a>
+<span class="sourceLineNo">530</span>                void addToMap() {<a name="line.530"></a>
+<span class="sourceLineNo">531</span>                        if (ancestor != null) {<a name="line.531"></a>
+<span class="sourceLineNo">532</span>                                ancestor.addToMap();<a name="line.532"></a>
+<span class="sourceLineNo">533</span>                        } else {<a name="line.533"></a>
+<span class="sourceLineNo">534</span>                                map.put(key, delegate);<a name="line.534"></a>
+<span class="sourceLineNo">535</span>                        }<a name="line.535"></a>
+<span class="sourceLineNo">536</span>                }<a name="line.536"></a>
+<span class="sourceLineNo">537</span><a name="line.537"></a>
+<span class="sourceLineNo">538</span>                @Override<a name="line.538"></a>
+<span class="sourceLineNo">539</span>                public int size() {<a name="line.539"></a>
+<span class="sourceLineNo">540</span>                        refreshIfEmpty();<a name="line.540"></a>
+<span class="sourceLineNo">541</span>                        return delegate.size();<a name="line.541"></a>
+<span class="sourceLineNo">542</span>                }<a name="line.542"></a>
+<span class="sourceLineNo">543</span><a name="line.543"></a>
+<span class="sourceLineNo">544</span>                @Override<a name="line.544"></a>
+<span class="sourceLineNo">545</span>                public boolean equals(Object object) {<a name="line.545"></a>
+<span class="sourceLineNo">546</span>                        if (object == this) {<a name="line.546"></a>
+<span class="sourceLineNo">547</span>                                return true;<a name="line.547"></a>
+<span class="sourceLineNo">548</span>                        }<a name="line.548"></a>
+<span class="sourceLineNo">549</span>                        refreshIfEmpty();<a name="line.549"></a>
+<span class="sourceLineNo">550</span>                        return delegate.equals(object);<a name="line.550"></a>
+<span class="sourceLineNo">551</span>                }<a name="line.551"></a>
+<span class="sourceLineNo">552</span><a name="line.552"></a>
+<span class="sourceLineNo">553</span>                @Override<a name="line.553"></a>
+<span class="sourceLineNo">554</span>                public int hashCode() {<a name="line.554"></a>
+<span class="sourceLineNo">555</span>                        refreshIfEmpty();<a name="line.555"></a>
+<span class="sourceLineNo">556</span>                        return delegate.hashCode();<a name="line.556"></a>
+<span class="sourceLineNo">557</span>                }<a name="line.557"></a>
+<span class="sourceLineNo">558</span><a name="line.558"></a>
+<span class="sourceLineNo">559</span>                @Override<a name="line.559"></a>
+<span class="sourceLineNo">560</span>                public String toString() {<a name="line.560"></a>
+<span class="sourceLineNo">561</span>                        refreshIfEmpty();<a name="line.561"></a>
+<span class="sourceLineNo">562</span>                        return delegate.toString();<a name="line.562"></a>
+<span class="sourceLineNo">563</span>                }<a name="line.563"></a>
+<span class="sourceLineNo">564</span><a name="line.564"></a>
+<span class="sourceLineNo">565</span>                List&lt;V&gt; getDelegate() {<a name="line.565"></a>
+<span class="sourceLineNo">566</span>                        return delegate;<a name="line.566"></a>
+<span class="sourceLineNo">567</span>                }<a name="line.567"></a>
+<span class="sourceLineNo">568</span><a name="line.568"></a>
+<span class="sourceLineNo">569</span>                @Override<a name="line.569"></a>
+<span class="sourceLineNo">570</span>                public Iterator&lt;V&gt; iterator() {<a name="line.570"></a>
+<span class="sourceLineNo">571</span>                        refreshIfEmpty();<a name="line.571"></a>
+<span class="sourceLineNo">572</span>                        return new WrappedListIterator();<a name="line.572"></a>
+<span class="sourceLineNo">573</span>                }<a name="line.573"></a>
+<span class="sourceLineNo">574</span><a name="line.574"></a>
+<span class="sourceLineNo">575</span>                @Override<a name="line.575"></a>
+<span class="sourceLineNo">576</span>                public boolean add(V value) {<a name="line.576"></a>
+<span class="sourceLineNo">577</span>                        refreshIfEmpty();<a name="line.577"></a>
+<span class="sourceLineNo">578</span>                        boolean wasEmpty = delegate.isEmpty();<a name="line.578"></a>
+<span class="sourceLineNo">579</span>                        boolean changed = delegate.add(value);<a name="line.579"></a>
+<span class="sourceLineNo">580</span>                        if (changed &amp;&amp; wasEmpty) {<a name="line.580"></a>
+<span class="sourceLineNo">581</span>                                addToMap();<a name="line.581"></a>
+<span class="sourceLineNo">582</span>                        }<a name="line.582"></a>
+<span class="sourceLineNo">583</span>                        return changed;<a name="line.583"></a>
+<span class="sourceLineNo">584</span>                }<a name="line.584"></a>
+<span class="sourceLineNo">585</span><a name="line.585"></a>
+<span class="sourceLineNo">586</span>                WrappedList getAncestor() {<a name="line.586"></a>
+<span class="sourceLineNo">587</span>                        return ancestor;<a name="line.587"></a>
+<span class="sourceLineNo">588</span>                }<a name="line.588"></a>
+<span class="sourceLineNo">589</span><a name="line.589"></a>
+<span class="sourceLineNo">590</span>                // The following methods are provided for better performance.<a name="line.590"></a>
+<span class="sourceLineNo">591</span><a name="line.591"></a>
+<span class="sourceLineNo">592</span>                @Override<a name="line.592"></a>
+<span class="sourceLineNo">593</span>                public boolean addAll(Collection&lt;? extends V&gt; collection) {<a name="line.593"></a>
+<span class="sourceLineNo">594</span>                        if (collection.isEmpty()) {<a name="line.594"></a>
+<span class="sourceLineNo">595</span>                                return false;<a name="line.595"></a>
+<span class="sourceLineNo">596</span>                        }<a name="line.596"></a>
+<span class="sourceLineNo">597</span>                        int oldSize = size(); // calls refreshIfEmpty<a name="line.597"></a>
+<span class="sourceLineNo">598</span>                        boolean changed = delegate.addAll(collection);<a name="line.598"></a>
+<span class="sourceLineNo">599</span>                        if (changed &amp;&amp; oldSize == 0) {<a name="line.599"></a>
+<span class="sourceLineNo">600</span>                                addToMap();<a name="line.600"></a>
+<span class="sourceLineNo">601</span>                        }<a name="line.601"></a>
+<span class="sourceLineNo">602</span>                        return changed;<a name="line.602"></a>
+<span class="sourceLineNo">603</span>                }<a name="line.603"></a>
+<span class="sourceLineNo">604</span><a name="line.604"></a>
+<span class="sourceLineNo">605</span>                @Override<a name="line.605"></a>
+<span class="sourceLineNo">606</span>                public boolean contains(Object o) {<a name="line.606"></a>
+<span class="sourceLineNo">607</span>                        refreshIfEmpty();<a name="line.607"></a>
+<span class="sourceLineNo">608</span>                        return delegate.contains(o);<a name="line.608"></a>
+<span class="sourceLineNo">609</span>                }<a name="line.609"></a>
+<span class="sourceLineNo">610</span><a name="line.610"></a>
+<span class="sourceLineNo">611</span>                @Override<a name="line.611"></a>
+<span class="sourceLineNo">612</span>                public boolean containsAll(Collection&lt;?&gt; c) {<a name="line.612"></a>
+<span class="sourceLineNo">613</span>                        refreshIfEmpty();<a name="line.613"></a>
+<span class="sourceLineNo">614</span>                        return delegate.containsAll(c);<a name="line.614"></a>
+<span class="sourceLineNo">615</span>                }<a name="line.615"></a>
+<span class="sourceLineNo">616</span><a name="line.616"></a>
+<span class="sourceLineNo">617</span>                @Override<a name="line.617"></a>
+<span class="sourceLineNo">618</span>                public void clear() {<a name="line.618"></a>
+<span class="sourceLineNo">619</span>                        int oldSize = size(); // calls refreshIfEmpty<a name="line.619"></a>
+<span class="sourceLineNo">620</span>                        if (oldSize == 0) {<a name="line.620"></a>
+<span class="sourceLineNo">621</span>                                return;<a name="line.621"></a>
+<span class="sourceLineNo">622</span>                        }<a name="line.622"></a>
+<span class="sourceLineNo">623</span>                        delegate.clear();<a name="line.623"></a>
+<span class="sourceLineNo">624</span>                        removeIfEmpty(); // maybe shouldn't be removed if this is a sublist<a name="line.624"></a>
+<span class="sourceLineNo">625</span>                }<a name="line.625"></a>
+<span class="sourceLineNo">626</span><a name="line.626"></a>
+<span class="sourceLineNo">627</span>                @Override<a name="line.627"></a>
+<span class="sourceLineNo">628</span>                public boolean remove(Object o) {<a name="line.628"></a>
+<span class="sourceLineNo">629</span>                        refreshIfEmpty();<a name="line.629"></a>
+<span class="sourceLineNo">630</span>                        boolean changed = delegate.remove(o);<a name="line.630"></a>
+<span class="sourceLineNo">631</span>                        if (changed) {<a name="line.631"></a>
+<span class="sourceLineNo">632</span>                                removeIfEmpty();<a name="line.632"></a>
+<span class="sourceLineNo">633</span>                        }<a name="line.633"></a>
+<span class="sourceLineNo">634</span>                        return changed;<a name="line.634"></a>
+<span class="sourceLineNo">635</span>                }<a name="line.635"></a>
+<span class="sourceLineNo">636</span><a name="line.636"></a>
+<span class="sourceLineNo">637</span>                @Override<a name="line.637"></a>
+<span class="sourceLineNo">638</span>                public boolean removeAll(Collection&lt;?&gt; collection) {<a name="line.638"></a>
+<span class="sourceLineNo">639</span>                        if (collection.isEmpty()) {<a name="line.639"></a>
+<span class="sourceLineNo">640</span>                                return false;<a name="line.640"></a>
+<span class="sourceLineNo">641</span>                        }<a name="line.641"></a>
+<span class="sourceLineNo">642</span>                        refreshIfEmpty();<a name="line.642"></a>
+<span class="sourceLineNo">643</span>                        boolean changed = delegate.removeAll(collection);<a name="line.643"></a>
+<span class="sourceLineNo">644</span>                        if (changed) {<a name="line.644"></a>
+<span class="sourceLineNo">645</span>                                removeIfEmpty();<a name="line.645"></a>
+<span class="sourceLineNo">646</span>                        }<a name="line.646"></a>
+<span class="sourceLineNo">647</span>                        return changed;<a name="line.647"></a>
+<span class="sourceLineNo">648</span>                }<a name="line.648"></a>
+<span class="sourceLineNo">649</span><a name="line.649"></a>
+<span class="sourceLineNo">650</span>                @Override<a name="line.650"></a>
+<span class="sourceLineNo">651</span>                public boolean retainAll(Collection&lt;?&gt; c) {<a name="line.651"></a>
+<span class="sourceLineNo">652</span>                        refreshIfEmpty();<a name="line.652"></a>
+<span class="sourceLineNo">653</span>                        boolean changed = delegate.retainAll(c);<a name="line.653"></a>
+<span class="sourceLineNo">654</span>                        if (changed) {<a name="line.654"></a>
+<span class="sourceLineNo">655</span>                                removeIfEmpty();<a name="line.655"></a>
+<span class="sourceLineNo">656</span>                        }<a name="line.656"></a>
+<span class="sourceLineNo">657</span>                        return changed;<a name="line.657"></a>
+<span class="sourceLineNo">658</span>                }<a name="line.658"></a>
+<span class="sourceLineNo">659</span><a name="line.659"></a>
+<span class="sourceLineNo">660</span>                /** ListIterator decorator. */<a name="line.660"></a>
+<span class="sourceLineNo">661</span>                private class WrappedListIterator implements ListIterator&lt;V&gt; {<a name="line.661"></a>
+<span class="sourceLineNo">662</span>                        final ListIterator&lt;V&gt; delegateIterator;<a name="line.662"></a>
+<span class="sourceLineNo">663</span>                        final List&lt;V&gt; originalDelegate = delegate;<a name="line.663"></a>
+<span class="sourceLineNo">664</span><a name="line.664"></a>
+<span class="sourceLineNo">665</span>                        WrappedListIterator() {<a name="line.665"></a>
+<span class="sourceLineNo">666</span>                                delegateIterator = delegate.listIterator();<a name="line.666"></a>
+<span class="sourceLineNo">667</span>                        }<a name="line.667"></a>
+<span class="sourceLineNo">668</span><a name="line.668"></a>
+<span class="sourceLineNo">669</span>                        public WrappedListIterator(int index) {<a name="line.669"></a>
+<span class="sourceLineNo">670</span>                                delegateIterator = delegate.listIterator(index);<a name="line.670"></a>
+<span class="sourceLineNo">671</span>                        }<a name="line.671"></a>
+<span class="sourceLineNo">672</span><a name="line.672"></a>
+<span class="sourceLineNo">673</span>                        public boolean hasPrevious() {<a name="line.673"></a>
+<span class="sourceLineNo">674</span>                                return getDelegateIterator().hasPrevious();<a name="line.674"></a>
+<span class="sourceLineNo">675</span>                        }<a name="line.675"></a>
+<span class="sourceLineNo">676</span><a name="line.676"></a>
+<span class="sourceLineNo">677</span>                        public V previous() {<a name="line.677"></a>
+<span class="sourceLineNo">678</span>                                return getDelegateIterator().previous();<a name="line.678"></a>
+<span class="sourceLineNo">679</span>                        }<a name="line.679"></a>
+<span class="sourceLineNo">680</span><a name="line.680"></a>
+<span class="sourceLineNo">681</span>                        public int nextIndex() {<a name="line.681"></a>
+<span class="sourceLineNo">682</span>                                return getDelegateIterator().nextIndex();<a name="line.682"></a>
+<span class="sourceLineNo">683</span>                        }<a name="line.683"></a>
+<span class="sourceLineNo">684</span><a name="line.684"></a>
+<span class="sourceLineNo">685</span>                        public int previousIndex() {<a name="line.685"></a>
+<span class="sourceLineNo">686</span>                                return getDelegateIterator().previousIndex();<a name="line.686"></a>
+<span class="sourceLineNo">687</span>                        }<a name="line.687"></a>
+<span class="sourceLineNo">688</span><a name="line.688"></a>
+<span class="sourceLineNo">689</span>                        public void set(V value) {<a name="line.689"></a>
+<span class="sourceLineNo">690</span>                                getDelegateIterator().set(value);<a name="line.690"></a>
+<span class="sourceLineNo">691</span>                        }<a name="line.691"></a>
+<span class="sourceLineNo">692</span><a name="line.692"></a>
+<span class="sourceLineNo">693</span>                        public void add(V value) {<a name="line.693"></a>
+<span class="sourceLineNo">694</span>                                boolean wasEmpty = isEmpty();<a name="line.694"></a>
+<span class="sourceLineNo">695</span>                                getDelegateIterator().add(value);<a name="line.695"></a>
+<span class="sourceLineNo">696</span>                                if (wasEmpty) {<a name="line.696"></a>
+<span class="sourceLineNo">697</span>                                        addToMap();<a name="line.697"></a>
+<span class="sourceLineNo">698</span>                                }<a name="line.698"></a>
+<span class="sourceLineNo">699</span>                        }<a name="line.699"></a>
+<span class="sourceLineNo">700</span><a name="line.700"></a>
+<span class="sourceLineNo">701</span>                        /**<a name="line.701"></a>
+<span class="sourceLineNo">702</span>                         * If the delegate changed since the iterator was created, the<a name="line.702"></a>
+<span class="sourceLineNo">703</span>                         * iterator is no longer valid.<a name="line.703"></a>
+<span class="sourceLineNo">704</span>                         */<a name="line.704"></a>
+<span class="sourceLineNo">705</span>                        void validateIterator() {<a name="line.705"></a>
+<span class="sourceLineNo">706</span>                                refreshIfEmpty();<a name="line.706"></a>
+<span class="sourceLineNo">707</span>                                if (delegate != originalDelegate) {<a name="line.707"></a>
+<span class="sourceLineNo">708</span>                                        throw new ConcurrentModificationException();<a name="line.708"></a>
+<span class="sourceLineNo">709</span>                                }<a name="line.709"></a>
+<span class="sourceLineNo">710</span>                        }<a name="line.710"></a>
+<span class="sourceLineNo">711</span><a name="line.711"></a>
+<span class="sourceLineNo">712</span>                        public boolean hasNext() {<a name="line.712"></a>
+<span class="sourceLineNo">713</span>                                validateIterator();<a name="line.713"></a>
+<span class="sourceLineNo">714</span>                                return delegateIterator.hasNext();<a name="line.714"></a>
+<span class="sourceLineNo">715</span>                        }<a name="line.715"></a>
+<span class="sourceLineNo">716</span><a name="line.716"></a>
+<span class="sourceLineNo">717</span>                        public V next() {<a name="line.717"></a>
+<span class="sourceLineNo">718</span>                                validateIterator();<a name="line.718"></a>
+<span class="sourceLineNo">719</span>                                return delegateIterator.next();<a name="line.719"></a>
+<span class="sourceLineNo">720</span>                        }<a name="line.720"></a>
+<span class="sourceLineNo">721</span><a name="line.721"></a>
+<span class="sourceLineNo">722</span>                        public void remove() {<a name="line.722"></a>
+<span class="sourceLineNo">723</span>                                delegateIterator.remove();<a name="line.723"></a>
+<span class="sourceLineNo">724</span>                                removeIfEmpty();<a name="line.724"></a>
+<span class="sourceLineNo">725</span>                        }<a name="line.725"></a>
+<span class="sourceLineNo">726</span><a name="line.726"></a>
+<span class="sourceLineNo">727</span>                        ListIterator&lt;V&gt; getDelegateIterator() {<a name="line.727"></a>
+<span class="sourceLineNo">728</span>                                validateIterator();<a name="line.728"></a>
+<span class="sourceLineNo">729</span>                                return delegateIterator;<a name="line.729"></a>
+<span class="sourceLineNo">730</span>                        }<a name="line.730"></a>
+<span class="sourceLineNo">731</span>                }<a name="line.731"></a>
+<span class="sourceLineNo">732</span>        }<a name="line.732"></a>
+<span class="sourceLineNo">733</span>}<a name="line.733"></a>
 
 
 
