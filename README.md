@@ -45,6 +45,10 @@ String str = Ezvcard.write(vcard).version(VCardVersion.V4_0).go();
 
 # News
 
+**December 22, 2026**
+
+[Version 0.12.3](https://github.com/mangstadt/ez-vcard/wiki/Downloads) released.  This release includes several bug fixes.  Please see the [changelog](https://github.com/mangstadt/ez-vcard/wiki/Changelog) for details.
+
 **February 15, 2026**
 
 [Version 0.12.2](https://github.com/mangstadt/ez-vcard/wiki/Downloads) released.  This release includes a few bug fixes.  Please see the [changelog](https://github.com/mangstadt/ez-vcard/wiki/Changelog) for details.
@@ -65,14 +69,14 @@ String str = Ezvcard.write(vcard).version(VCardVersion.V4_0).go();
 <dependency>
    <groupId>com.googlecode.ez-vcard</groupId>
    <artifactId>ez-vcard</artifactId>
-   <version>0.12.2</version>
+   <version>0.12.3</version>
 </dependency>
 ```
 
 **Gradle**
 
 ```
-compile 'com.googlecode.ez-vcard:ez-vcard:0.12.2'
+compile 'com.googlecode.ez-vcard:ez-vcard:0.12.3'
 ```
 
 # Build Instructions
