@@ -262,8 +262,14 @@ public enum VCardDateFormat {
 				return 0;
 			}
 
-			double nanos = Double.parseDouble(s) * TimeUnit.SECONDS.toNanos(1);
-			return (int) Math.round(nanos);
+			long nanosPerSecond = TimeUnit.SECONDS.toNanos(1);
+			double nanos = Double.parseDouble(s) * nanosPerSecond;
+
+			/*
+			 * Do not let a fraction such as ".9999999999" be rounded up to a
+			 * full second because it is not a valid nanosecond value.
+			 */
+			return (int) Math.min(Math.round(nanos), nanosPerSecond - 1);
 		}
 
 		public ZoneOffset offset() {
