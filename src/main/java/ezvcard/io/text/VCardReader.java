@@ -350,6 +350,11 @@ public class VCardReader extends StreamReader {
 			} catch (EmbeddedVCardException e) {
 				handledEmbeddedVCard(value, e);
 				property = e.getProperty();
+
+				//these only describe how the nested vCard was encoded in the original file
+				parameters.setEncoding(null);
+				parameters.setCharset(null);
+				property.setParameters(parameters);
 			}
 
 			property.setGroup(group);
