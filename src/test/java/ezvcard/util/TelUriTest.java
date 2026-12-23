@@ -226,6 +226,16 @@ class TelUriTest {
 	}
 
 	@Test
+	void builder_reuse() {
+		TelUri.Builder builder = new TelUri.Builder("+1-212-555-0101").parameter("foo", "one");
+		TelUri first = builder.build();
+		TelUri second = builder.parameter("foo", "two").parameter("bar", "three").build();
+
+		assertEquals("tel:+1-212-555-0101;foo=one", first.toString());
+		assertEquals("tel:+1-212-555-0101;bar=three;foo=two", second.toString());
+	}
+
+	@Test
 	void getParameters_unmodifiable() {
 		TelUri uri = new TelUri.Builder("+1-212-555-0101").build();
 		Map<String, String> parameters = uri.getParameters();
