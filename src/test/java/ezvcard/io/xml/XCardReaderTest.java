@@ -584,6 +584,22 @@ class XCardReaderTest {
 	}
 
 	@Test
+	void read_xml_property_attribute_namespaces() throws Exception {
+		String foo = "<foo xmlns=\"http://example.com\" xmlns:p=\"http://example.com/p\" xml:lang=\"en\" p:a=\"b\" a=\"c\"><bar p:a=\"d\" /></foo>";
+
+		//@formatter:off
+		XCardReader reader = new XCardReader(
+		"<vcards xmlns=\"" + V4_0.getXmlNamespace() + "\">" +
+			"<vcard>" + foo + "</vcard>" +
+		"</vcards>"
+		);
+		//@formatter:on
+
+		VCard vcard = reader.readNext();
+		assertXMLEqual(XmlUtils.toDocument(foo), vcard.getXmls().get(0).getValue());
+	}
+
+	@Test
 	void read_xml_property() throws Exception {
 		//@formatter:off
 		VCardAsserter asserter = readXml(
