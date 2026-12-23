@@ -1,5 +1,6 @@
 package ezvcard.util;
 
+import java.nio.charset.StandardCharsets;
 import java.util.BitSet;
 import java.util.function.Function;
 import java.util.stream.IntStream;
@@ -111,12 +112,13 @@ public class UriParameterBuilder {
 	}
 
 	private void encode(String value) {
-		value.chars().forEach(c -> {
-			if (c > 255 || allowedCharacters.get(c)) {
-				/*
-				 * Characters with more than two hex digits should not be
-				 * encoded.
-				 */
+		/*
+		 * RFC 3966 and RFC 3986 require non-ASCII characters to be converted
+		 * to UTF-8 before they are percent-encoded.
+		 */
+		for (byte b : value.getBytes(StandardCharsets.UTF_8)) {
+			int c = b & 0xff;
+			if (allowedCharacters.get(c)) {
 				sb.append((char) c);
 			} else {
 				String hex = Integer.toString(c, 16);
@@ -130,7 +132,7 @@ public class UriParameterBuilder {
 				}
 				sb.append(hex);
 			}
-		});
+		}
 	}
 
 	/**
