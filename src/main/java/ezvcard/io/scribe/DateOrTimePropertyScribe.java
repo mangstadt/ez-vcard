@@ -167,12 +167,17 @@ public abstract class DateOrTimePropertyScribe<T extends DateOrTimeProperty> ext
 			return parse(value, context);
 		}
 
+		value = element.first(VCardDataType.TIME);
+		if (value != null) {
+			return parseTime(value, context);
+		}
+
 		value = element.first(VCardDataType.TEXT);
 		if (value != null) {
 			return newInstance(value);
 		}
 
-		throw missingXmlElements(VCardDataType.DATE, VCardDataType.DATE_TIME, VCardDataType.DATE_AND_OR_TIME, VCardDataType.TEXT);
+		throw missingXmlElements(VCardDataType.DATE, VCardDataType.DATE_TIME, VCardDataType.DATE_AND_OR_TIME, VCardDataType.TIME, VCardDataType.TEXT);
 	}
 
 	@Override
@@ -220,6 +225,28 @@ public abstract class DateOrTimePropertyScribe<T extends DateOrTimeProperty> ext
 		}
 
 		return parse(valueStr, context);
+	}
+
+	/**
+	 * Parses the value of a {@code <time>} xCard element.
+	 * @param value the time value
+	 * @param context the parse context
+	 * @return the parsed property
+	 */
+	private T parseTime(String value, ParseContext context) {
+		/*
+		 * RFC 6351 defines the value of the <time> element without a leading
+		 * "T" (e.g. "1020"). Add it, because a time such as "1020" would be
+		 * interpreted as a year otherwise.
+		 */
+		String time = value.startsWith("T") ? value : ("T" + value);
+
+		try {
+			return newInstance(PartialDate.parse(time));
+		} catch (IllegalArgumentException e) {
+			context.addWarning(6);
+			return newInstance(value);
+		}
 	}
 
 	private T parse(String value, ParseContext context) {

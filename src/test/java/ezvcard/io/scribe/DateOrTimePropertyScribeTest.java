@@ -188,6 +188,13 @@ class DateOrTimePropertyScribeTest {
 			sensei.assertParseXml(String.format(format, "invalid")).warnings(6).run(hasText("invalid"));
 		}
 
+		PartialDate hourMinute = PartialDate.builder().hour(10).minute(20).build();
+		sensei.assertParseXml("<time>" + partialTime.toISO8601(false) + "</time>").run(withPartialTime);
+		sensei.assertParseXml("<time>12</time>").run(withPartialTime);
+		sensei.assertParseXml("<time>T1020</time>").run(hasPartialDate(hourMinute));
+		sensei.assertParseXml("<time>1020</time>").run(hasPartialDate(hourMinute));
+		sensei.assertParseXml("<time>invalid</time>").warnings(6).run(hasText("invalid"));
+
 		sensei.assertParseXml("<text>" + text + "</text>").run(withText);
 		sensei.assertParseXml("<date>" + dateStr + "</date><date>invalid</date>").run(withDate); //only considers the first
 		sensei.assertParseXml("").cannotParse(0);
@@ -244,6 +251,14 @@ class DateOrTimePropertyScribeTest {
 		public DateOrTimePropertyImpl() {
 			super((Temporal) null);
 		}
+	}
+
+	private Check<DateOrTimePropertyImpl> hasPartialDate(PartialDate partialDate) {
+		return property -> {
+			assertNull(property.getDate());
+			assertEquals(partialDate, property.getPartialDate());
+			assertNull(property.getText());
+		};
 	}
 
 	private Check<DateOrTimePropertyImpl> hasText(final String text) {
