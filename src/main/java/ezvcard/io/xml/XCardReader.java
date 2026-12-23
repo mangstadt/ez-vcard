@@ -487,9 +487,14 @@ public class XCardReader extends StreamReader {
 			IntStream.range(0, attributes.getLength())
 				.filter(i -> !attributes.getQName(i).startsWith("xmlns:"))
 			.forEach(i -> {
-				String name = attributes.getLocalName(i);
+				String namespace = attributes.getURI(i);
 				String value = attributes.getValue(i);
-				element.setAttribute(name, value);
+
+				if (namespace == null || namespace.isEmpty()) {
+					element.setAttributeNS(null, attributes.getLocalName(i), value);
+				} else {
+					element.setAttributeNS(namespace, attributes.getQName(i), value);
+				}
 			});
 			//@formatter:on
 		}
