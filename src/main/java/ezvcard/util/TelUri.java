@@ -76,7 +76,7 @@ public final class TelUri {
 		extension = builder.extension;
 		isdnSubaddress = builder.isdnSubaddress;
 		phoneContext = builder.phoneContext;
-		parameters = Collections.unmodifiableMap(builder.parameters);
+		parameters = Collections.unmodifiableMap(new TreeMap<>(builder.parameters));
 	}
 
 	/**

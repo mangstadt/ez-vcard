@@ -136,6 +136,16 @@ class PartialDateTest {
 	}
 
 	@Test
+	void builder_reuse() {
+		PartialDate.Builder builder = builder().month(4);
+		PartialDate first = builder.build();
+		PartialDate second = builder.month(5).date(20).build();
+
+		assertEquals("--04", first.toISO8601(false));
+		assertEquals("--0520", second.toISO8601(false));
+	}
+
+	@Test
 	void toISO8601() {
 		//date
 		assertToISO8601(builder().year(1980), "1980", "1980");

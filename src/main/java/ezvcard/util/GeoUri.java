@@ -84,7 +84,7 @@ public final class GeoUri {
 		this.coordC = builder.coordC;
 		this.crs = builder.crs;
 		this.uncertainty = builder.uncertainty;
-		this.parameters = Collections.unmodifiableMap(builder.parameters);
+		this.parameters = Collections.unmodifiableMap(new LinkedHashMap<>(builder.parameters));
 	}
 
 	/**
