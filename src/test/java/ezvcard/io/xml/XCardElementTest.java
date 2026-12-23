@@ -166,6 +166,19 @@ class XCardElementTest {
 	}
 
 	@Test
+	void firstValue_ignore_parameters() {
+		XCardElement xcardElement = build("<prop><parameters><x-foo><unknown>bar</unknown></x-foo></parameters><text>one</text></prop>");
+		XCardValue child = xcardElement.firstValue();
+		assertEquals(VCardDataType.TEXT, child.getDataType());
+		assertEquals("one", child.getValue());
+
+		xcardElement = build("<prop><parameters><x-foo><unknown>bar</unknown></x-foo></parameters>one</prop>");
+		child = xcardElement.firstValue();
+		assertNull(child.getDataType());
+		assertEquals("one", child.getValue());
+	}
+
+	@Test
 	void firstValue_namespace() {
 		XCardElement xcardElement = build("<prop><n:foo xmlns:n=\"http://example.com\">one</n:foo><text>two</text></prop>");
 		XCardValue child = xcardElement.firstValue();
