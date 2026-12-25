@@ -242,13 +242,31 @@ public class XCardElement {
 		//@formatter:off
 		return children()
 			.filter(child -> elementNamespace.equals(child.getNamespaceURI()))
+			.filter(child -> !isParametersElement(child))
 			.map(child -> {
 				VCardDataType dataType = toDataType(child.getLocalName());
 				String value = child.getTextContent();
 				return new XCardValue(dataType, value);
 			})
-		.findFirst().orElseGet(() -> new XCardValue(null, element.getTextContent()));
+		.findFirst().orElseGet(() -> new XCardValue(null, getTextContentWithoutParameters()));
 		//@formatter:on
+	}
+
+	private String getTextContentWithoutParameters() {
+		Element copy = (Element) element.cloneNode(true);
+
+		//@formatter:off
+		XmlUtils.toElementStream(copy.getChildNodes())
+			.filter(this::isParametersElement)
+			.collect(Collectors.toList())
+		.forEach(copy::removeChild);
+		//@formatter:on
+
+		return copy.getTextContent();
+	}
+
+	private boolean isParametersElement(Element child) {
+		return namespace.equals(child.getNamespaceURI()) && "parameters".equals(child.getLocalName());
 	}
 
 	/**
