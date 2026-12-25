@@ -100,7 +100,7 @@ public class KeyScribe extends BinaryPropertyScribe<Key, KeyType> {
 	protected String _writeText(Key property, WriteContext context) {
 		String text = property.getText();
 		if (text != null) {
-			return text;
+			return escape(text, context);
 		}
 
 		return super._writeText(property, context);
