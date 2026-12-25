@@ -139,6 +139,9 @@ class PartialDateTest {
 	void toISO8601() {
 		//date
 		assertToISO8601(builder().year(1980), "1980", "1980");
+		assertToISO8601(builder().year(50), "0050", "0050");
+		assertToISO8601(builder().year(800).month(4), "0800-04", "0800-04");
+		assertToISO8601(builder().year(800).month(4).date(20), "08000420", "0800-04-20");
 		assertToISO8601(builder().month(4), "--04", "--04");
 		assertToISO8601(builder().date(20), "---20", "---20");
 		assertToISO8601(builder().year(1980).month(4), "1980-04", "1980-04");
