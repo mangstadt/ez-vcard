@@ -46,6 +46,7 @@ import ezvcard.property.Address;
 import ezvcard.property.FormattedName;
 import ezvcard.property.Label;
 import ezvcard.property.RawProperty;
+import ezvcard.property.SocialProfile;
 import ezvcard.property.VCardProperty;
 import ezvcard.property.asserter.VCardAsserter;
 
@@ -619,6 +620,59 @@ class VCardReaderTest {
 			asserter.done();
 			//@formatter:on
 		}
+	}
+
+	/**
+	 * SOCIALPROFILE properties should be parsed into {@link SocialProfile}
+	 * objects. The property values are the examples from RFC 9554.
+	 */
+	@Test
+	void socialprofile_properties() throws Exception {
+		//@formatter:off
+		String str =
+		"BEGIN:VCARD\r\n" +
+			"VERSION:4.0\r\n" +
+			"SOCIALPROFILE;SERVICE-TYPE=Mastodon:https://example.com/@foo\r\n" +
+			"SOCIALPROFILE:https://example.com/ietf\r\n" +
+			"SOCIALPROFILE;SERVICE-TYPE=SomeSite;VALUE=text:peter94\r\n" +
+			"SOCIALPROFILE;USERNAME=\"The Foo\":https://example.com/@foo\r\n" +
+		"END:VCARD\r\n";
+		//@formatter:on
+
+		VCardReader reader = new VCardReader(str);
+		VCard vcard = reader.readNext();
+		assertVersion(V4_0, vcard);
+		assertPropertyCount(4, vcard);
+
+		List<SocialProfile> profiles = vcard.getSocialProfiles();
+		assertEquals(4, profiles.size());
+
+		SocialProfile profile = profiles.get(0);
+		assertEquals("https://example.com/@foo", profile.getUri());
+		assertNull(profile.getText());
+		assertEquals("Mastodon", profile.getServiceType());
+		assertNull(profile.getUsername());
+
+		profile = profiles.get(1);
+		assertEquals("https://example.com/ietf", profile.getUri());
+		assertNull(profile.getText());
+		assertNull(profile.getServiceType());
+		assertNull(profile.getUsername());
+
+		profile = profiles.get(2);
+		assertNull(profile.getUri());
+		assertEquals("peter94", profile.getText());
+		assertEquals("SomeSite", profile.getServiceType());
+		assertNull(profile.getUsername());
+
+		profile = profiles.get(3);
+		assertEquals("https://example.com/@foo", profile.getUri());
+		assertNull(profile.getText());
+		assertNull(profile.getServiceType());
+		assertEquals("The Foo", profile.getUsername());
+
+		assertParseWarnings(reader);
+		assertNoMoreVCards(reader);
 	}
 
 	@Test
