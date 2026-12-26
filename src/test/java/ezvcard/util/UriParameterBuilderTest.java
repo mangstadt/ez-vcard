@@ -83,10 +83,10 @@ class UriParameterBuilderTest {
 	}
 
 	@Test
-	void more_than_2_hex_digits() {
+	void encode_non_ascii() {
 		each(builder -> {
 			builder.appendParameter("fooů", "barů");
-			assertEquals(";fooů=barů", builder.toString());
+			assertEquals(";foo%c5%af=bar%c5%af", builder.toString());
 		});
 	}
 

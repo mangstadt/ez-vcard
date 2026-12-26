@@ -240,6 +240,13 @@ class TelUriTest {
 
 	//see RFC 3966, bottom of p.5
 	@Test
+	void non_ascii_param_value() {
+		TelUri uri = TelUri.parse("tel:+1-212-555-0101;param=caf%c3%a9");
+		assertEquals("caf\u00e9", uri.getParameter("param"));
+		assertEquals("tel:+1-212-555-0101;param=caf%c3%a9", uri.toString());
+	}
+
+	@Test
 	void toString_parameter_order() {
 		TelUri uri = new TelUri.Builder("1010", "example.com").extension("101").isdnSubaddress("isdn").parameter("zebra", "z-value").parameter("apple", "a-value").build();
 		assertEquals("tel:1010;ext=101;isub=isdn;phone-context=example.com;apple=a-value;zebra=z-value", uri.toString());
@@ -248,7 +255,7 @@ class TelUriTest {
 	@Test
 	void toString_special_chars_in_param_value() {
 		TelUri uri = new TelUri.Builder("+1-212-555-0101").parameter("param", "with = special & chars " + (char) 128).build();
-		assertEquals("tel:+1-212-555-0101;param=with%20%3d%20special%20&%20chars%20%80", uri.toString());
+		assertEquals("tel:+1-212-555-0101;param=with%20%3d%20special%20&%20chars%20%c2%80", uri.toString());
 	}
 
 	@Test

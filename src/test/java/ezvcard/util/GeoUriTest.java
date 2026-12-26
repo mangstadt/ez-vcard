@@ -261,7 +261,7 @@ class GeoUriTest {
 	@Test
 	void toString_special_chars_in_param_value() {
 		GeoUri uri = new GeoUri.Builder(12.34, 45.67).parameter("param", "with = special & chars " + (char) 128).build();
-		assertEquals("geo:12.34,45.67;param=with%20%3d%20special%20&%20chars%20%80", uri.toString());
+		assertEquals("geo:12.34,45.67;param=with%20%3d%20special%20&%20chars%20%c2%80", uri.toString());
 	}
 
 	@Test
