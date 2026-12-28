@@ -719,7 +719,7 @@ public final class PartialDate {
 				throw Messages.INSTANCE.getIllegalArgumentException(39);
 			}
 
-			return new PartialDate(components);
+			return new PartialDate(components.clone());
 		}
 	}
 }

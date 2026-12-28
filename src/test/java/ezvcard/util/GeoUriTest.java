@@ -200,6 +200,16 @@ class GeoUriTest {
 	}
 
 	@Test
+	void builder_reuse() {
+		GeoUri.Builder builder = new GeoUri.Builder(12.34, 56.78).parameter("foo", "one");
+		GeoUri first = builder.build();
+		GeoUri second = builder.parameter("foo", "two").parameter("bar", "three").build();
+
+		assertEquals("geo:12.34,56.78;foo=one", first.toString());
+		assertEquals("geo:12.34,56.78;foo=two;bar=three", second.toString());
+	}
+
+	@Test
 	void getParameters_unmodifiable() {
 		GeoUri uri = new GeoUri.Builder(12.34, 56.78).build();
 		Map<String, String> parameters = uri.getParameters();
