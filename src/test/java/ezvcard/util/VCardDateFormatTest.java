@@ -182,6 +182,9 @@ class VCardDateFormatTest {
 
 		instantWithNanos = instant.plus(123_456_789, ChronoUnit.NANOS);
 		assertEquals(instantWithNanos, VCardDateFormat.parse("20120701T070130.1234567888Z")); //round
+
+		instantWithNanos = instant.plus(999_999_999, ChronoUnit.NANOS);
+		assertEquals(instantWithNanos, VCardDateFormat.parse("20120701T070130.9999999999Z")); //do not round up to a full second
 	}
 
 	/**
