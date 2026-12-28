@@ -93,6 +93,8 @@ class GenderScribeTest {
 	void parseXml() {
 		sensei.assertParseXml("<sex>" + gender + "</sex><identity>" + text + "</identity>").run(withGenderAndText);
 		sensei.assertParseXml("<sex>" + gender + "</sex>").run(withGender);
+		sensei.assertParseXml("<sex/><identity>" + text + "</identity>").run(withText);
+		sensei.assertParseXml("<sex/>").run(empty);
 		sensei.assertParseXml("<identity>" + text + "</identity>").cannotParse(0);
 		sensei.assertParseXml("").cannotParse(0);
 	}

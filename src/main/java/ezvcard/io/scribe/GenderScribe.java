@@ -85,8 +85,12 @@ public class GenderScribe extends VCardPropertyScribe<Gender> {
 
 	@Override
 	protected Gender _parseXml(XCardElement element, VCardParameters parameters, ParseContext context) {
-		LaciToken sex = LaciToken.create(element.first("sex"));
-		if (sex != null) {
+		/*
+		 * The <sex> element is required, but it may be empty (RFC 6351), as in
+		 * the case of a gender that only has a textual identity.
+		 */
+		if (element.element().getElementsByTagNameNS(element.version().getXmlNamespace(), "sex").getLength() > 0) {
+			LaciToken sex = LaciToken.create(element.first("sex"));
 			Gender property = new Gender(sex);
 			property.setText(element.first("identity")); //optional field
 			return property;
