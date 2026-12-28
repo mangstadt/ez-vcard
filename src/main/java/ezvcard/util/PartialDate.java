@@ -356,12 +356,14 @@ public final class PartialDate {
 
 		private final StringBuilder sb;
 		private final NumberFormat nf;
+		private final NumberFormat yearFormat;
 		private final String dash;
 		private final String colon;
 
 		public ISO8601Writer(boolean extended) {
 			sb = new StringBuilder(MAX_POSSIBLE_LENGTH);
 			nf = new DecimalFormat("00", DecimalFormatSymbols.getInstance(Locale.ROOT));
+			yearFormat = new DecimalFormat("0000", DecimalFormatSymbols.getInstance(Locale.ROOT));
 			dash = extended ? "-" : "";
 			colon = extended ? ":" : "";
 		}
@@ -377,7 +379,7 @@ public final class PartialDate {
 		}
 
 		private void writeDateComponent() {
-			String yearStr = hasYear() ? getYear().toString() : null;
+			String yearStr = hasYear() ? yearFormat.format(getYear()) : null;
 			String monthStr = hasMonth() ? nf.format(getMonth()) : null;
 			String dateStr = hasDate() ? nf.format(getDate()) : null;
 
