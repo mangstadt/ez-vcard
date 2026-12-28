@@ -215,6 +215,16 @@ class HCardPageTest {
 	}
 
 	@Test
+	void org_multiple_units() throws Exception {
+		VCard vcard = new VCard();
+		vcard.setOrganization("Acme", "Engineering", "Platform");
+
+		String html = Ezvcard.writeHtml(vcard).go();
+		VCard parsed = Ezvcard.parseHtml(html).first();
+		assertEquals(Arrays.asList("Acme", "Engineering", "Platform"), parsed.getOrganization().getValues());
+	}
+
+	@Test
 	void note() throws Exception {
 		VCard vcard = new VCard();
 		vcard.addNote("one\rtwo\nthree\r\nfour");

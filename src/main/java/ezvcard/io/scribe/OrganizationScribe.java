@@ -89,19 +89,14 @@ public class OrganizationScribe extends VCardPropertyScribe<Organization> {
 		Organization property = new Organization();
 
 		String orgName = element.firstValue("organization-name");
-		String orgUnit = element.firstValue("organization-unit");
+		List<String> orgUnits = element.allValues("organization-unit");
 
-		if (orgName == null && orgUnit != null) {
+		if (orgName != null) {
+			property.getValues().add(orgName);
+		} else if (!orgUnits.isEmpty()) {
 			property.getValues().add("");
-			property.getValues().add(orgUnit);
-		} else {
-			if (orgName != null) {
-				property.getValues().add(orgName);
-			}
-			if (orgUnit != null) {
-				property.getValues().add(orgUnit);
-			}
 		}
+		property.getValues().addAll(orgUnits);
 
 		if (property.getValues().isEmpty()) {
 			String value = element.value();

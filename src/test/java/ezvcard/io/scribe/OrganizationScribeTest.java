@@ -110,6 +110,31 @@ class OrganizationScribeTest {
 	}
 
 	@Test
+	void parseHtml_multiple_units() {
+		Organization expected = new Organization(withMultipleValues);
+		expected.getValues().add("five");
+		sensei.assertParseHtml(
+		"<div>" +
+			"<span class=\"organization-name\">one,two;three</span>" +
+			"<span class=\"organization-unit\">four</span>" +
+			"<span class=\"organization-unit\">five</span>" +
+		"</div>"
+		).run(expected);
+	}
+
+	@Test
+	void parseHtml_multiple_units_without_name() {
+		Organization expected = new Organization(withEmptyFirstValue);
+		expected.getValues().add("two");
+		sensei.assertParseHtml(
+		"<div>" +
+			"<span class=\"organization-unit\">one</span>" +
+			"<span class=\"organization-unit\">two</span>" +
+		"</div>"
+		).run(expected);
+	}
+
+	@Test
 	void parseHtml() {
 		//@formatter:off
 		sensei.assertParseHtml(

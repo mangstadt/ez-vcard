@@ -405,10 +405,8 @@
 							<#list v.organization.values as org>
 								<#if org_index == 0>
 									<span class="organization-name">${org}</span><#if org_has_next>, </#if>
-								<#elseif org_index == 1>
-									<span class="organization-unit">${org}</span><#if org_has_next>, </#if>
 								<#else>
-									${org}<#if org_has_next>, </#if>
+									<span class="organization-unit">${org}</span><#if org_has_next>, </#if>
 								</#if>
 							</#list>
 						</span>
