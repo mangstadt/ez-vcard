@@ -77,6 +77,12 @@ public class EmailScribe extends StringPropertyScribe<Email> {
 		}
 
 		String scheme = value.substring(0, colon);
-		return scheme.equalsIgnoreCase("mailto") ? value.substring(colon + 1) : null;
+		if (!scheme.equalsIgnoreCase("mailto")) {
+			return null;
+		}
+
+		//remove header fields, such as "?subject=Hello" (RFC 6068)
+		int questionMark = value.indexOf('?', colon + 1);
+		return value.substring(colon + 1, (questionMark < 0) ? value.length() : questionMark);
 	}
 }
