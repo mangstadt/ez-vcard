@@ -87,6 +87,10 @@ class EmailScribeTest {
 		).run(expected);
 		
 		sensei.assertParseHtml(
+		"<a href=\"mailto:johndoe@example.com?subject=Hello&amp;body=Hi\">Email Me</a>"
+		).run(expected);
+
+		sensei.assertParseHtml(
 		"<a href=\"http://www.example.com\">johndoe@example.com</a>"	
 		).run(expected);
 		
