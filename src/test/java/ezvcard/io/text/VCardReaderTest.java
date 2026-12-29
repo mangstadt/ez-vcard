@@ -388,6 +388,65 @@ class VCardReaderTest {
 	}
 
 	@Test
+	void nested_vcard_parameters() throws Exception {
+		for (VCardVersion version : VCardVersion.values()) {
+			//@formatter:off
+			String str =
+			"BEGIN:VCARD\r\n" +
+			"VERSION:" + version + "\r\n" +
+			"AGENT;X-FOO=bar:\r\n" +
+				"BEGIN:VCARD\r\n" +
+				"VERSION:" + version + "\r\n" +
+				"FN:Agent 007\r\n" +
+				"END:VCARD\r\n" +
+			"END:VCARD\r\n";
+			//@formatter:on
+
+			VCardReader reader = new VCardReader(str);
+			VCard vcard = reader.readNext();
+			assertEquals("bar", vcard.getAgent().getParameter("X-FOO"));
+			assertEquals("Agent 007", vcard.getAgent().getVCard().getFormattedName().getValue());
+			assertNoMoreVCards(reader);
+		}
+	}
+
+	@Test
+	void embedded_vcard_parameters() throws Exception {
+		//@formatter:off
+		String str =
+		"BEGIN:VCARD\r\n" +
+		"VERSION:3.0\r\n" +
+		"AGENT;X-FOO=bar:BEGIN:VCARD\\nVERSION:3.0\\nFN:Agent 007\\nEND:VCARD\r\n" +
+		"END:VCARD\r\n";
+		//@formatter:on
+
+		VCardReader reader = new VCardReader(str);
+		VCard vcard = reader.readNext();
+		assertEquals("bar", vcard.getAgent().getParameter("X-FOO"));
+		assertEquals("Agent 007", vcard.getAgent().getVCard().getFormattedName().getValue());
+		assertNoMoreVCards(reader);
+	}
+
+	@Test
+	void embedded_vcard_encoding_parameters() throws Exception {
+		//@formatter:off
+		String str =
+		"BEGIN:VCARD\r\n" +
+		"VERSION:2.1\r\n" +
+		"AGENT;X-FOO=bar;ENCODING=QUOTED-PRINTABLE;CHARSET=ISO-8859-1:BEGIN:VCARD=0D=0AVERSION:2.1=0D=0AFN:Agent =E9=0D=0AEND:VCARD\r\n" +
+		"END:VCARD\r\n";
+		//@formatter:on
+
+		VCardReader reader = new VCardReader(str);
+		VCard vcard = reader.readNext();
+		assertEquals("bar", vcard.getAgent().getParameter("X-FOO"));
+		assertNull(vcard.getAgent().getParameters().getEncoding());
+		assertNull(vcard.getAgent().getParameters().getCharset());
+		assertEquals("Agent \u00e9", vcard.getAgent().getVCard().getFormattedName().getValue());
+		assertNoMoreVCards(reader);
+	}
+
+	@Test
 	void nested_vcard_missing_vcard() throws Exception {
 		for (VCardVersion version : VCardVersion.values()) {
 			/*

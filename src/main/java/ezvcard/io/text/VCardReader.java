@@ -348,7 +348,7 @@ public class VCardReader extends StreamReader {
 			} catch (CannotParseException e) {
 				property = handleUnparseableProperty(name, parameters, value, dataType, e);
 			} catch (EmbeddedVCardException e) {
-				handledEmbeddedVCard(value, e);
+				handledEmbeddedVCard(value, parameters, e);
 				property = e.getProperty();
 			}
 
@@ -393,7 +393,16 @@ public class VCardReader extends StreamReader {
 			return scribe.parseText(value, dataType, parameters, null);
 		}
 
-		private void handledEmbeddedVCard(String value, EmbeddedVCardException exception) {
+		private void handledEmbeddedVCard(String value, VCardParameters parameters, EmbeddedVCardException exception) {
+			/*
+			 * These parameters only describe how the nested vCard was encoded
+			 * in the original file.
+			 */
+			parameters.setEncoding(null);
+			parameters.setCharset(null);
+
+			exception.getProperty().setParameters(parameters);
+
 			/*
 			 * If the property does not have a value, a nested vCard is expected
 			 * to be next (2.1 style).
