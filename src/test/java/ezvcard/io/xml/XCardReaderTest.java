@@ -11,13 +11,17 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.StringReader;
 import java.io.Writer;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.ZoneOffset;
 import java.util.Iterator;
 
 import javax.xml.transform.TransformerException;
+import javax.xml.transform.TransformerFactory;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -332,6 +336,64 @@ class XCardReaderTest {
 
 		asserter.done();
 		//@formatter:on
+	}
+
+	@Test
+	void read_external_entities(@TempDir Path tempDir) throws Exception {
+		Path file = tempDir.resolve("secret.txt");
+		Files.write(file, "secret".getBytes());
+
+		//@formatter:off
+		String[] doctypes = {
+			"<!DOCTYPE vcards [<!ENTITY e SYSTEM \"" + file.toUri() + "\">]>",
+			"<!DOCTYPE vcards [<!ENTITY e \"\"><!ENTITY % p SYSTEM \"" + file.toUri() + "\">%p;]>",
+			"<!DOCTYPE vcards SYSTEM \"" + file.toUri() + "\">"
+		};
+		//@formatter:on
+
+		//Xalan does not support the attributes that disable external entities
+		//@formatter:off
+		String[] factories = {
+			"org.apache.xalan.processor.TransformerFactoryImpl",
+			"com.sun.org.apache.xalan.internal.xsltc.trax.TransformerFactoryImpl"
+		};
+		//@formatter:on
+
+		String property = TransformerFactory.class.getName();
+		String original = System.getProperty(property);
+		try {
+			for (String factory : factories) {
+				System.setProperty(property, factory);
+
+				for (String doctype : doctypes) {
+					//@formatter:off
+						String xml =
+						doctype +
+						"<vcards xmlns=\"" + V4_0.getXmlNamespace() + "\">" +
+							"<vcard>" +
+								"<fn><text>John " + (doctype.contains("ENTITY e") ? "&e;" : "") + "</text></fn>" +
+							"</vcard>" +
+						"</vcards>";
+						//@formatter:on
+
+					try (XCardReader reader = new XCardReader(xml)) {
+						assertThrows(IOException.class, reader::readNext);
+					}
+					try (XCardReader reader = new XCardReader(new ByteArrayInputStream(xml.getBytes()))) {
+						assertThrows(IOException.class, reader::readNext);
+					}
+					try (XCardReader reader = new XCardReader(new StringReader(xml))) {
+						assertThrows(IOException.class, reader::readNext);
+					}
+				}
+			}
+		} finally {
+			if (original == null) {
+				System.clearProperty(property);
+			} else {
+				System.setProperty(property, original);
+			}
+		}
 	}
 
 	@Test

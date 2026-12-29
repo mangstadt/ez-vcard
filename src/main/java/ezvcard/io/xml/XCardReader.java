@@ -19,7 +19,10 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.stream.IntStream;
 
+import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.ErrorListener;
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
@@ -28,13 +31,15 @@ import javax.xml.transform.TransformerException;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.sax.SAXResult;
-import javax.xml.transform.stream.StreamSource;
+import javax.xml.transform.sax.SAXSource;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.xml.sax.Attributes;
+import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+import org.xml.sax.XMLReader;
 import org.xml.sax.helpers.DefaultHandler;
 
 import ezvcard.VCard;
@@ -127,7 +132,7 @@ public class XCardReader extends StreamReader {
 	 * @param in the input stream to read from
 	 */
 	public XCardReader(InputStream in) {
-		source = new StreamSource(in); //detect encoding from XML header
+		source = createSource(new InputSource(in)); //detect encoding from XML header
 		stream = in;
 	}
 
@@ -143,7 +148,7 @@ public class XCardReader extends StreamReader {
 	 * @param reader the reader to read from
 	 */
 	public XCardReader(Reader reader) {
-		source = new StreamSource(reader);
+		source = createSource(new InputSource(reader));
 		stream = reader;
 	}
 
@@ -153,6 +158,35 @@ public class XCardReader extends StreamReader {
 	public XCardReader(Node node) {
 		source = new DOMSource(node);
 		stream = null;
+	}
+
+	/**
+	 * Creates the source to read from. Uses an XML parser that rejects external
+	 * entities, because not all {@link TransformerFactory} implementations
+	 * support the attributes that are needed to disable them (such as Xalan).
+	 * @param in the input source
+	 * @return the source
+	 */
+	private static Source createSource(InputSource in) {
+		try {
+			SAXParserFactory factory = SAXParserFactory.newInstance();
+			factory.setNamespaceAware(true);
+			try {
+				factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+			} catch (ParserConfigurationException | SAXException e) {
+				//feature is not supported by the local XML engine, skip it
+			}
+
+			XMLReader reader = factory.newSAXParser().getXMLReader();
+			reader.setEntityResolver((publicId, systemId) -> {
+				throw new SAXException("External entities are not allowed: " + systemId);
+			});
+
+			return new SAXSource(reader, in);
+		} catch (ParserConfigurationException | SAXException e) {
+			//shouldn't be thrown because it's a simple configuration
+			throw new RuntimeException(e);
+		}
 	}
 
 	@Override
@@ -485,6 +519,7 @@ public class XCardReader extends StreamReader {
 		private void applyAttributes(Element element, Attributes attributes) {
 			//@formatter:off
 			IntStream.range(0, attributes.getLength())
+				.filter(i -> !attributes.getQName(i).equals("xmlns"))	
 				.filter(i -> !attributes.getQName(i).startsWith("xmlns:"))
 			.forEach(i -> {
 				String name = attributes.getLocalName(i);
