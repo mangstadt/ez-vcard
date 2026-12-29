@@ -193,6 +193,26 @@ class XCardWriterTest {
 	}
 
 	@Test
+	void write_xml_property_attribute_namespaces() throws Exception {
+		String foo = "<foo xmlns=\"http://example.com\" xmlns:p=\"http://example.com/p\" xml:lang=\"en\" p:a=\"b\" a=\"c\"><bar p:a=\"d\" /></foo>";
+
+		VCard vcard = new VCard();
+		vcard.addXml(new Xml(foo));
+		writer.write(vcard);
+
+		writer.close();
+
+		//@formatter:off
+		String expected =
+		"<vcards xmlns=\"" + V4_0.getXmlNamespace() + "\">" +
+			"<vcard>" + foo + "</vcard>" +
+		"</vcards>";
+		//@formatter:on
+
+		assertOutput(expected);
+	}
+
+	@Test
 	void write_xml_property_null_value() throws Exception {
 		VCard vcard = new VCard();
 		vcard.addXml(new Xml((Document) null));

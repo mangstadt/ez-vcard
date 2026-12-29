@@ -10,9 +10,11 @@ import java.io.OutputStream;
 import java.io.Writer;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
 import javax.xml.transform.Result;
 import javax.xml.transform.Transformer;
@@ -441,12 +443,17 @@ public class XCardWriter extends XCardWriterBase {
 	 */
 	private void childless(Element element) throws SAXException {
 		Attributes attributes = getElementAttributes(element);
+		Map<String, String> prefixes = getPrefixMappings(element);
+
+		startPrefixMappings(prefixes);
 		handler.startElement(element.getNamespaceURI(), "", element.getLocalName(), attributes);
 		handler.endElement(element.getNamespaceURI(), "", element.getLocalName());
+		endPrefixMappings(prefixes);
 	}
 
 	private void start(Element element) throws SAXException {
 		Attributes attributes = getElementAttributes(element);
+		startPrefixMappings(getPrefixMappings(element));
 		start(element.getNamespaceURI(), element.getLocalName(), attributes);
 	}
 
@@ -472,6 +479,7 @@ public class XCardWriter extends XCardWriterBase {
 
 	private void end(Element element) throws SAXException {
 		end(element.getNamespaceURI(), element.getLocalName());
+		endPrefixMappings(getPrefixMappings(element));
 	}
 
 	private void end(String element) throws SAXException {
@@ -490,14 +498,52 @@ public class XCardWriter extends XCardWriterBase {
 		handler.characters(text.toCharArray(), 0, text.length());
 	}
 
+	private void startPrefixMappings(Map<String, String> prefixes) throws SAXException {
+		for (Map.Entry<String, String> entry : prefixes.entrySet()) {
+			handler.startPrefixMapping(entry.getKey(), entry.getValue());
+		}
+	}
+
+	private void endPrefixMappings(Map<String, String> prefixes) throws SAXException {
+		for (String prefix : prefixes.keySet()) {
+			handler.endPrefixMapping(prefix);
+		}
+	}
+
+	/**
+	 * Gets the namespace prefixes that an element declares and the namespace
+	 * prefixes that its attributes use.
+	 * @param element the element
+	 * @return the namespace prefixes (key = prefix, value = namespace URI)
+	 */
+	private Map<String, String> getPrefixMappings(Element element) {
+		Map<String, String> prefixes = new LinkedHashMap<>();
+
+		XmlUtils.stream(element.getAttributes()).forEach(node -> {
+			String prefix = node.getPrefix();
+			if (prefix == null || XMLConstants.XML_NS_PREFIX.equals(prefix)) {
+				return;
+			}
+
+			if (XMLConstants.XMLNS_ATTRIBUTE.equals(prefix)) {
+				prefixes.put(node.getLocalName(), node.getNodeValue());
+			} else {
+				prefixes.put(prefix, node.getNamespaceURI());
+			}
+		});
+
+		return prefixes;
+	}
+
 	private Attributes getElementAttributes(Element element) {
 		AttributesImpl attributes = new AttributesImpl();
 		NamedNodeMap attributeNodes = element.getAttributes();
 
 		//@formatter:off
 		XmlUtils.stream(attributeNodes)
+			.filter(node -> !XMLConstants.XMLNS_ATTRIBUTE_NS_URI.equals(node.getNamespaceURI()))
 			.filter(node -> !"xmlns".equals(node.getLocalName()))
-		.forEach(node -> attributes.addAttribute(node.getNamespaceURI(), "", node.getLocalName(), "", node.getNodeValue()));
+		.forEach(node -> attributes.addAttribute(node.getNamespaceURI(), node.getLocalName(), node.getNodeName(), "CDATA", node.getNodeValue()));
 		//@formatter:on
 
 		return attributes;
