@@ -106,6 +106,11 @@ class KeyScribeTest {
 
 		sensei.assertWriteText(withText).run(text);
 
+		Key withSpecialChars = new Key();
+		withSpecialChars.setText("a\\n,b;c", KeyType.GPG);
+		sensei.assertWriteText(withSpecialChars).versions(V2_1).run("a\\n,b;c");
+		sensei.assertWriteText(withSpecialChars).versions(V3_0, V4_0).run("a\\\\n\\,b\\;c");
+
 		sensei.assertWriteText(empty).run("");
 	}
 
