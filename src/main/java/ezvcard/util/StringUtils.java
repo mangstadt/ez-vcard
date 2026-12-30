@@ -1,5 +1,8 @@
 package ezvcard.util;
 
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
@@ -193,7 +196,7 @@ public final class StringUtils {
 		return Base64.getEncoder().encodeToString(data);
 	}
 
-	private static final Pattern hexPattern = Pattern.compile("(?i)%([0-9a-f]{2})");
+	private static final Pattern hexPattern = Pattern.compile("(?i)(?:%[0-9a-f]{2})+");
 
 	/**
 	 * Decodes escaped characters in a URI parameter value.
@@ -209,19 +212,36 @@ public final class StringUtils {
 				sb = new StringBuffer(value.length());
 			}
 
-			String hex = m.group(1);
-			char c = (char) Integer.parseInt(hex, 16);
-
 			/*
 			 * Escape special regex characters like backslashes and dollar
 			 * signs.
 			 */
-			String replacement = Matcher.quoteReplacement(Character.toString(c));
+			String replacement = Matcher.quoteReplacement(decodeHex(m.group()));
 
 			m.appendReplacement(sb, replacement);
 		}
 
 		return (sb == null) ? value : m.appendTail(sb).toString();
+	}
+
+	/**
+	 * Decodes a sequence of percent-encoded bytes.
+	 * @param encoded the percent-encoded bytes (e.g. "%c3%a9")
+	 * @return the decoded string
+	 */
+	private static String decodeHex(String encoded) {
+		byte[] bytes = new byte[encoded.length() / 3];
+		for (int i = 0; i < bytes.length; i++) {
+			int start = i * 3 + 1;
+			bytes[i] = (byte) Integer.parseInt(encoded.substring(start, start + 2), 16);
+		}
+
+		try {
+			return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
+		} catch (CharacterCodingException e) {
+			//previous versions of this library did not use UTF-8 (e.g. "%e9")
+			return new String(bytes, StandardCharsets.ISO_8859_1);
+		}
 	}
 
 	private StringUtils() {
