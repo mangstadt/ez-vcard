@@ -1,6 +1,7 @@
 package ezvcard.io.html;
 
 import static ezvcard.util.StringUtils.NEWLINE;
+import static ezvcard.util.TestUtils.each;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -19,6 +20,7 @@ import java.util.Locale;
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 import org.junit.jupiter.api.Test;
 
@@ -33,8 +35,10 @@ import ezvcard.parameter.SoundType;
 import ezvcard.parameter.TelephoneType;
 import ezvcard.property.Address;
 import ezvcard.property.Birthday;
+import ezvcard.property.FormattedName;
 import ezvcard.property.Impp;
 import ezvcard.property.Logo;
+import ezvcard.property.Mailer;
 import ezvcard.property.Organization;
 import ezvcard.property.Photo;
 import ezvcard.property.Revision;
@@ -270,6 +274,121 @@ class HCardPageTest {
 			vcard = reader.readNext();
 		}
 		assertEquals("one" + NEWLINE + "two" + NEWLINE + "three" + NEWLINE + "four", vcard.getNotes().get(0).getValue());
+	}
+
+	@Test
+	void escape_html() throws Exception {
+		String xss = "\"><script>alert(1)</script>";
+
+		VCard withXss = new VCard();
+		withXss.setFormattedName(xss);
+		withXss.setNickname(xss);
+		withXss.setCategories(xss);
+		withXss.setClassification(xss);
+		withXss.setUid(new Uid(xss));
+		withXss.setSortString(new SortString(xss));
+		withXss.setMailer(new Mailer(xss));
+		withXss.setOrganization(xss, xss, xss);
+		withXss.addTitle(xss);
+		withXss.addRole(xss);
+		withXss.addNote(xss);
+		withXss.addUrl(xss);
+		withXss.addEmail(xss, EmailType.get(xss));
+		withXss.addTelephoneNumber(xss, TelephoneType.get(xss));
+		withXss.addPhoto(new Photo("http://example.com/" + xss, ImageType.JPEG));
+		withXss.addSound(new Sound("http://example.com/" + xss, SoundType.get(xss, xss, xss)));
+
+		StructuredName n = new StructuredName();
+		n.setFamily(xss);
+		n.setGiven(xss);
+		n.getAdditionalNames().add(xss);
+		n.getPrefixes().add(xss);
+		n.getSuffixes().add(xss);
+		withXss.setStructuredName(n);
+
+		Address adr = new Address();
+		adr.setPoBox(xss);
+		adr.setExtendedAddress(xss);
+		adr.setStreetAddress(xss);
+		adr.setLocality(xss);
+		adr.setRegion(xss);
+		adr.setPostalCode(xss);
+		adr.setCountry(xss);
+		adr.setLabel(xss);
+		adr.getTypes().add(AddressType.get(xss));
+		withXss.addAddress(adr);
+
+		VCard withoutXss = new VCard();
+
+		int expectedNumberOfLegitimateScriptTags = generate(withoutXss).getElementsByTag("script").size();
+
+		Document document = generate(withXss);
+		assertEquals(expectedNumberOfLegitimateScriptTags, document.getElementsByTag("script").size());
+
+		//the name is only displayed in the heading if there is no FN property
+		withXss.setFormattedName((FormattedName) null);
+		document = generate(withXss);
+		assertEquals(expectedNumberOfLegitimateScriptTags, document.getElementsByTag("script").size());
+	}
+
+	@Test
+	void script_urls() throws Exception {
+		String[] scriptUrls = new String[] { "javascript:alert(1)", " JavaScript:alert(1)", "java\tscript:alert(1)", "vbscript:foo" };
+
+		//URL
+		for (String url : scriptUrls) {
+			VCard vcard = new VCard();
+			vcard.addUrl(url);
+			Document document = generate(vcard);
+
+			Element element = document.selectFirst(".vcard a.url");
+			assertFalse(element.hasAttr("href"));
+		}
+
+		//sound
+		for (String url : scriptUrls) {
+			VCard vcard = new VCard();
+			vcard.addSound(new Sound(url, SoundType.OGG));
+			Document document = generate(vcard);
+
+			Element element = document.selectFirst(".vcard source.sound");
+			assertTrue(element.hasAttr("src"));
+			assertEquals("", element.attr("src"));
+		}
+
+		//photo (test separately from logo because the template only shows either a photo or logo)
+		for (String url : scriptUrls) {
+			VCard vcard = new VCard();
+			vcard.addPhoto(new Photo(url, ImageType.JPEG));
+			Document document = generate(vcard);
+
+			Element element = document.selectFirst(".vcard img.photo");
+			assertTrue(element.hasAttr("src"));
+			assertEquals("", element.attr("src"));
+		}
+
+		//logo (test separately from photo because the template only shows either a photo or logo)
+		for (String url : scriptUrls) {
+			VCard vcard = new VCard();
+			vcard.addLogo(new Logo(url, ImageType.JPEG));
+			Document document = generate(vcard);
+
+			Element element = document.selectFirst(".vcard img.logo");
+			assertTrue(element.hasAttr("src"));
+			assertEquals("", element.attr("src"));
+		}
+
+		//IMPP
+		//Impp constructor throws exception if there is whitespace in the scheme
+		for (String url : each("javascript:alert(1)", "JavaScript:alert(1)", "vbscript:foo")) {
+			VCard vcard = new VCard();
+			vcard.addImpp(new Impp(url));
+
+			Document document = generate(vcard);
+
+			Element element = document.selectFirst(".vcard a.url");
+			assertFalse(element.hasAttr("href"));
+		}
 	}
 
 	/**

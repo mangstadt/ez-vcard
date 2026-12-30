@@ -194,6 +194,7 @@ public class HCardPage {
 	 */
 	public static class TemplateUtils {
 		private final Pattern newlineRegex = Pattern.compile("\\r\\n|\\r|\\n");
+		private final Pattern scriptUrlRegex = Pattern.compile("^(javascript|vbscript):", Pattern.CASE_INSENSITIVE);
 		private final VCardFloatFormatter floatFormatter = new VCardFloatFormatter(6);
 
 		public String base64(String contentType, byte[] data) {
@@ -202,6 +203,21 @@ public class HCardPage {
 
 		public String lineBreaks(String value) {
 			return newlineRegex.matcher(value).replaceAll("<br />");
+		}
+
+		/**
+		 * Determines whether a URL can be used as a link. URLs that execute
+		 * scripts are not safe.
+		 * @param url the URL
+		 * @return true if it is safe to use as a link, false if not
+		 */
+		public boolean isSafeUrl(String url) {
+			/*
+			 * Web browsers ignore whitespace and control characters inside of
+			 * and in front of the URL scheme.
+			 */
+			String normalized = url.replaceAll("[\\x00-\\x20\\x7f-\\xa0]", "");
+			return !scriptUrlRegex.matcher(normalized).find();
 		}
 
 		public String format(Temporal temporal, String format) {
