@@ -1,7 +1,9 @@
 package ezvcard.io.html;
 
 import static ezvcard.util.StringUtils.NEWLINE;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -42,6 +44,7 @@ import ezvcard.property.StructuredName;
 import ezvcard.property.Telephone;
 import ezvcard.property.Timezone;
 import ezvcard.property.Uid;
+import ezvcard.util.DataUri;
 import ezvcard.util.TelUri;
 import freemarker.template.TemplateException;
 
@@ -133,6 +136,46 @@ class HCardPageTest {
 		document = generate(vcard);
 		assertEquals(1, document.select(".vcard .photo").size());
 		assertTrue(document.select(".vcard .logo").isEmpty());
+	}
+
+	/**
+	 * The TYPE parameter is optional, so the content type can be missing.
+	 */
+	@Test
+	void media_without_content_type() throws Exception {
+		String dataUri = new DataUri("application/octet-stream", mockData).toString();
+
+		VCard vcard = new VCard();
+		vcard.addPhoto(new Photo(mockData, null));
+		vcard.addSound(new Sound(mockData, null));
+		Document document = generate(vcard);
+		assertEquals(dataUri, document.select(".vcard .photo").attr("src"));
+		assertEquals(dataUri, document.select(".vcard .sound").attr("src"));
+		assertFalse(document.select(".vcard .sound").hasAttr("type"));
+
+		vcard = new VCard();
+		vcard.addLogo(new Logo(mockData, null));
+		vcard.addSound(new Sound("http://example.com/sound", null));
+		document = generate(vcard);
+		assertEquals(dataUri, document.select(".vcard .logo").attr("src"));
+		assertEquals("http://example.com/sound", document.select(".vcard .sound").attr("src"));
+		assertFalse(document.select(".vcard .sound").hasAttr("type"));
+	}
+
+	/**
+	 * Address books may leave out the TYPE parameter of the PHOTO property.
+	 */
+	@Test
+	void photo_without_type_parameter() throws Exception {
+		VCard vcard;
+		try (InputStream in = Ezvcard.class.getResourceAsStream("io/text/John_Doe_MAC_ADDRESS_BOOK.vcf")) {
+			vcard = Ezvcard.parse(in).first();
+		}
+
+		String html = Ezvcard.writeHtml(vcard).go();
+
+		VCard actual = Ezvcard.parseHtml(html).first();
+		assertArrayEquals(vcard.getPhotos().get(0).getData(), actual.getPhotos().get(0).getData());
 	}
 
 	@Test
