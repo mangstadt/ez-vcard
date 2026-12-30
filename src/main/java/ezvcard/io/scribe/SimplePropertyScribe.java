@@ -1,5 +1,7 @@
 package ezvcard.io.scribe;
 
+import java.util.regex.Pattern;
+
 import com.github.mangstadt.vinnie.io.VObjectPropertyValues;
 
 import ezvcard.VCardDataType;
@@ -44,6 +46,9 @@ import ezvcard.property.VCardProperty;
  * @author Michael Angstadt
  */
 public abstract class SimplePropertyScribe<T extends VCardProperty> extends VCardPropertyScribe<T> {
+	/** Matches an escape sequence (group 1) or any other backslash (group 2). */
+	private static final Pattern LITERAL_BACKSLASH = Pattern.compile("(\\\\[\\\\;,nN])|(\\\\)");
+
 	protected final VCardDataType dataType;
 
 	protected SimplePropertyScribe(Class<T> clazz, String propertyName, VCardDataType dataType) {
@@ -64,6 +69,14 @@ public abstract class SimplePropertyScribe<T extends VCardProperty> extends VCar
 
 	@Override
 	protected T _parseText(String value, VCardDataType dataType, VCardParameters parameters, ParseContext context) {
+		if (context.getVersion() == VCardVersion.V2_1) {
+			/*
+			 * 2.1 does not escape backslashes in free text, so a backslash that
+			 * does not start an escape sequence, such as one in a Windows path,
+			 * is part of the value. Double it so that unescaping keeps it.
+			 */
+			value = LITERAL_BACKSLASH.matcher(value).replaceAll("$1$2$2");
+		}
 		value = VObjectPropertyValues.unescape(value);
 		return _parseValue(value);
 	}

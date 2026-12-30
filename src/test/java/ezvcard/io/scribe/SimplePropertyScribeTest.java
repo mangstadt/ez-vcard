@@ -80,6 +80,12 @@ class SimplePropertyScribeTest {
 	}
 
 	@Test
+	void parseText_2_1_keeps_literal_backslashes() {
+		sensei.assertParseText("C:\\Users\\bob\\").versions(V2_1).run(hasText("C:\\Users\\bob\\"));
+		sensei.assertParseText("a\\;b\\,c\\\\d\\ne").versions(V2_1).run(hasText("a;b,c\\d" + System.getProperty("line.separator") + "e"));
+	}
+
+	@Test
 	void parseXml() {
 		sensei.assertParseXml("<text>" + value + "</text>").run(withValue);
 		sensei.assertParseXml("").cannotParse(0);
