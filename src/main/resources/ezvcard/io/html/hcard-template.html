@@ -1,3 +1,4 @@
+<#ftl output_format="HTML">
 <html>
 	<head>
 		<link rel="profile" href="http://microformats.org/profile/hcard" />
@@ -109,7 +110,7 @@
 					<#if v.photos?has_content>
 						<#assign photo=v.photos[0]>
 						<#if photo.url??>
-							<#assign imgSrc=photo.url>
+							<#assign imgSrc=utils.isSafeUrl(photo.url)?then(photo.url, "")>
 						<#elseif photo.data??>
 							<#assign imgSrc=utils.base64(photo.contentType.mediaType, photo.data)>
 						</#if>
@@ -117,7 +118,7 @@
 					<#elseif v.logos?has_content>
 						<#assign logo=v.logos[0]>
 						<#if logo.url??>
-							<#assign imgSrc=logo.url>
+							<#assign imgSrc=utils.isSafeUrl(logo.url)?then(logo.url, "")>
 						<#elseif logo.data??>
 							<#assign imgSrc=utils.base64(logo.contentType.mediaType, logo.data)>
 						</#if>
@@ -168,7 +169,7 @@
 			<#assign sound=v.sounds[0]>
 			<#if sound.url?? || sound.data??>
 				<#if sound.url??>
-					<#assign sourceSrc=sound.url>
+					<#assign sourceSrc=utils.isSafeUrl(sound.url)?then(sound.url, "")>
 				<#else>
 					<#assign sourceSrc=utils.base64(sound.contentType.mediaType, sound.data)>
 				</#if>
@@ -209,7 +210,7 @@
 						<#list v.addresses as adr>
 							<div class="adr">
 								<#if adr.label??>
-									<span class="label"><span class="value" style="display:none">${utils.lineBreaks(adr.label?html)}</span>
+									<span class="label"><span class="value" style="display:none">${utils.lineBreaks(adr.label?esc?markup_string)?no_esc}</span>
 								</#if>
 
 								<#if adr.types?has_content>
@@ -228,10 +229,10 @@
 									P.O. Box <span class="post-office-box">${adr.poBox}</span><br />
 								</#if>
 								<#if adr.streetAddress??>
-									<span class="street-address">${utils.lineBreaks(adr.streetAddress?html)}</span><br />
+									<span class="street-address">${utils.lineBreaks(adr.streetAddress?esc?markup_string)?no_esc}</span><br />
 								</#if>
 								<#if adr.extendedAddress??>
-									<span class="extended-address">${utils.lineBreaks(adr.extendedAddress?html)}</span><br />
+									<span class="extended-address">${utils.lineBreaks(adr.extendedAddress?esc?markup_string)?no_esc}</span><br />
 								</#if>
 								<#if adr.locality??>
 									<span class="locality">${adr.locality}</span><#if adr.region??>, </#if>
@@ -319,7 +320,7 @@
 								<#else>
 									<#assign protocol=impp.protocol>
 								</#if>
-								<i>${protocol}</i>: <a class="url" href="${scribeIndex.getPropertyScribe(impp).writeHtmlLink(impp)}">${impp.handle}</a><br />
+								<i>${protocol}</i>: <#assign imppLink=scribeIndex.getPropertyScribe(impp).writeHtmlLink(impp)><a class="url"<#if utils.isSafeUrl(imppLink)> href="${imppLink}"</#if>>${impp.handle}</a><br />
 							</#list>
 						</div>
 						<br />
@@ -329,7 +330,7 @@
 						<span class="l">URLs:</span>
 						<div class="indent">
 							<#list v.urls as url>
-								<a class="url" href="${url.value}">${url.value}</a><br />
+								<a class="url"<#if utils.isSafeUrl(url.value)> href="${url.value}"</#if>>${url.value}</a><br />
 							</#list>
 						</div>
 					</#if>
@@ -438,7 +439,7 @@
 			<span class="l">Notes:</span>
 			<#list v.notes as note>
 				<div class="note" style="font-family:monospace">
-					${utils.lineBreaks(note.value?html)}
+					${utils.lineBreaks(note.value?esc?markup_string)?no_esc}
 				</div>
 				<br />
 			</#list>
