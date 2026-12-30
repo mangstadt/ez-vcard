@@ -69,6 +69,7 @@ import ezvcard.property.RawProperty;
 import ezvcard.property.Related;
 import ezvcard.property.Revision;
 import ezvcard.property.Role;
+import ezvcard.property.SocialProfile;
 import ezvcard.property.SortString;
 import ezvcard.property.Sound;
 import ezvcard.property.Source;
@@ -4271,6 +4272,60 @@ public class VCard implements Iterable<VCardProperty> {
 	 */
 	public void addOrgDirectoryAlt(OrgDirectory... altRepresentations) {
 		addPropertyAlt(OrgDirectory.class, altRepresentations);
+	}
+
+	/**
+	 * <p>
+	 * Gets the social media profiles.
+	 * </p>
+	 * <p>
+	 * <b>Property name:</b> {@code SOCIALPROFILE}<br>
+	 * <b>Supported versions:</b> {@code 4.0}
+	 * </p>
+	 * @return the social profile properties (any changes made this list will
+	 * affect the {@link VCard} object and vice versa)
+	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9554.html#section-3.5">RFC
+	 * 9554 Section 3.5</a>
+	 */
+	public List<SocialProfile> getSocialProfiles() {
+		return getProperties(SocialProfile.class);
+	}
+
+	/**
+	 * <p>
+	 * Adds a social media profile.
+	 * </p>
+	 * <p>
+	 * <b>Property name:</b> {@code SOCIALPROFILE}<br>
+	 * <b>Supported versions:</b> {@code 4.0}
+	 * </p>
+	 * @param socialProfile the social profile property to add
+	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9554.html#section-3.5">RFC
+	 * 9554 Section 3.5</a>
+	 */
+	public void addSocialProfile(SocialProfile socialProfile) {
+		addProperty(socialProfile);
+	}
+
+	/**
+	 * <p>
+	 * Adds a social media profile.
+	 * </p>
+	 * <p>
+	 * <b>Property name:</b> {@code SOCIALPROFILE}<br>
+	 * <b>Supported versions:</b> {@code 4.0}
+	 * </p>
+	 * @param altRepresentations the alternative representations of the same
+	 * value. These properties contain the same information, but in different
+	 * forms (such as different languages). See {@link VCardParameters#getAltId
+	 * this description of the ALTID parameter} for more information. Note that
+	 * this method automatically assigns an appropriate ALTID parameter to each
+	 * property.
+	 * @see <a href="https://www.rfc-editor.org/rfc/rfc9554.html#section-3.5">RFC
+	 * 9554 Section 3.5</a>
+	 */
+	public void addSocialProfileAlt(SocialProfile... altRepresentations) {
+		addPropertyAlt(SocialProfile.class, altRepresentations);
 	}
 
 	/**

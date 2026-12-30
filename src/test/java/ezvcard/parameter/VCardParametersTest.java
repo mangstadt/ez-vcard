@@ -14,9 +14,11 @@ import static ezvcard.parameter.VCardParameters.LEVEL;
 import static ezvcard.parameter.VCardParameters.MEDIATYPE;
 import static ezvcard.parameter.VCardParameters.PID;
 import static ezvcard.parameter.VCardParameters.PREF;
+import static ezvcard.parameter.VCardParameters.SERVICE_TYPE;
 import static ezvcard.parameter.VCardParameters.SORT_AS;
 import static ezvcard.parameter.VCardParameters.TYPE;
 import static ezvcard.parameter.VCardParameters.TZ;
+import static ezvcard.parameter.VCardParameters.USERNAME;
 import static ezvcard.parameter.VCardParameters.VALUE;
 import static ezvcard.util.TestUtils.assertEqualsAndHash;
 import static ezvcard.util.TestUtils.assertEqualsMethodEssentials;
@@ -185,11 +187,13 @@ class VCardParametersTest {
 		parameters.setLanguage("value");
 		parameters.setLevel("value");
 		parameters.setMediaType("value");
+		parameters.setServiceType("value");
 		parameters.setSortAs("value");
 		parameters.setTimezone("value");
+		parameters.setUsername("value");
 
-		assertValidate(parameters.validate(V2_1), 31, 6, 6, 6, 6, 6, 6, 6, 6);
-		assertValidate(parameters.validate(V3_0), 6, 6, 6, 6, 6, 6, 6, 6, 6);
+		assertValidate(parameters.validate(V2_1), 31, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6);
+		assertValidate(parameters.validate(V3_0), 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6);
 		assertValidate(parameters.validate(V4_0), 6);
 	}
 
@@ -483,6 +487,30 @@ class VCardParametersTest {
 
 		parameters.setLevel(null);
 		assertNull(parameters.getLevel());
+	}
+
+	@Test
+	void serviceType() {
+		assertNull(parameters.getServiceType());
+
+		parameters.setServiceType("Mastodon");
+		assertEquals("Mastodon", parameters.first(SERVICE_TYPE));
+		assertEquals("Mastodon", parameters.getServiceType());
+
+		parameters.setServiceType(null);
+		assertNull(parameters.getServiceType());
+	}
+
+	@Test
+	void username() {
+		assertNull(parameters.getUsername());
+
+		parameters.setUsername("The Foo");
+		assertEquals("The Foo", parameters.first(USERNAME));
+		assertEquals("The Foo", parameters.getUsername());
+
+		parameters.setUsername(null);
+		assertNull(parameters.getUsername());
 	}
 
 	@Test

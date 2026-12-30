@@ -340,9 +340,11 @@ class XCardWriterTest {
 		note.setParameter(VCardParameters.MEDIATYPE, "text/plain");
 		note.getPids().add(new Pid(1, 1));
 		note.setParameter(VCardParameters.PREF, "1");
+		note.setParameter(VCardParameters.SERVICE_TYPE, "value");
 		note.setParameter(VCardParameters.SORT_AS, "value");
 		note.setParameter(VCardParameters.TYPE, "home");
 		note.setParameter(VCardParameters.TZ, "America/New_York");
+		note.setParameter(VCardParameters.USERNAME, "value");
 		note.setParameter("X-CUSTOM", "xxx");
 		note.setParameter("X-INT", "11");
 		vcard.addNote(note);
@@ -364,9 +366,11 @@ class XCardWriterTest {
 						"<mediatype><text>text/plain</text></mediatype>" +
 						"<pid><text>1.1</text></pid>" +
 						"<pref><integer>1</integer></pref>" +
+						"<service-type><text>value</text></service-type>" +
 						"<sort-as><text>value</text></sort-as>" +
 						"<type><text>home</text></type>" +
 						"<tz><uri>America/New_York</uri></tz>" +
+						"<username><text>value</text></username>" +
 						"<x-custom><unknown>xxx</unknown></x-custom>" +
 						"<x-int><integer>11</integer></x-int>" +
 					"</parameters>" +

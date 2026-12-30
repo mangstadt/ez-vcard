@@ -137,6 +137,9 @@ public class ScribeIndex {
 		registerStandard(new OrgDirectoryScribe());
 		registerStandard(new InterestScribe());
 		registerStandard(new HobbyScribe());
+
+		//RFC 9554
+		registerStandard(new SocialProfileScribe());
 	}
 
 	private final Map<LaciToken, VCardPropertyScribe<? extends VCardProperty>> extendedByName = new HashMap<>(0);

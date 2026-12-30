@@ -66,9 +66,11 @@ abstract class XCardWriterBase extends StreamWriter {
 		registerParameterDataType(VCardParameters.MEDIATYPE, VCardDataType.TEXT);
 		registerParameterDataType(VCardParameters.PID, VCardDataType.TEXT);
 		registerParameterDataType(VCardParameters.PREF, VCardDataType.INTEGER);
+		registerParameterDataType(VCardParameters.SERVICE_TYPE, VCardDataType.TEXT);
 		registerParameterDataType(VCardParameters.SORT_AS, VCardDataType.TEXT);
 		registerParameterDataType(VCardParameters.TYPE, VCardDataType.TEXT);
 		registerParameterDataType(VCardParameters.TZ, VCardDataType.URI);
+		registerParameterDataType(VCardParameters.USERNAME, VCardDataType.TEXT);
 		//registerParameterDataType(VCardParameters.VALUE, VCardDataType.TEXT); //not used by xCard
 	}
 
