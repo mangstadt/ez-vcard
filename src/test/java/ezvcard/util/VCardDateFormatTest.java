@@ -53,6 +53,22 @@ class VCardDateFormatTest {
 		assertEquals("2006-01-02", VCardDateFormat.EXTENDED.format(date));
 	}
 
+
+	@Test
+	void round_trip_year_zero() {
+		String[] basic = {
+			"00000102", "00000102T102030", "00000102T102030+0130", "00000102T102030Z"
+		};
+		String[] extended = {
+			"0000-01-02", "0000-01-02T10:20:30", "0000-01-02T10:20:30+01:30", "0000-01-02T10:20:30Z"
+		};
+
+		for (int i = 0; i < basic.length; i++) {
+			assertEquals(basic[i], VCardDateFormat.BASIC.format(VCardDateFormat.parse(basic[i])));
+			assertEquals(extended[i], VCardDateFormat.EXTENDED.format(VCardDateFormat.parse(extended[i])));
+		}
+	}
+
 	@Test
 	void format_datetime() {
 		LocalDateTime dateTime = LocalDateTime.of(2006, 1, 2, 10, 20, 30);

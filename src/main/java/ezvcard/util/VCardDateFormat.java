@@ -77,15 +77,15 @@ public enum VCardDateFormat {
 				return "xxx";
 			}
 			if (temporal instanceof Instant) {
-				return "yyyy-MM-dd'T'HH:mm:ssX";
+				return "uuuu-MM-dd'T'HH:mm:ssX";
 			}
 			if (hasOffset(temporal)) {
-				return "yyyy-MM-dd'T'HH:mm:ssxxx";
+				return "uuuu-MM-dd'T'HH:mm:ssxxx";
 			}
 			if (hasTime(temporal)) {
-				return "yyyy-MM-dd'T'HH:mm:ss";
+				return "uuuu-MM-dd'T'HH:mm:ss";
 			}
-			return "yyyy-MM-dd";
+			return "uuuu-MM-dd";
 		}
 	},
 
@@ -111,15 +111,15 @@ public enum VCardDateFormat {
 				return "xx";
 			}
 			if (temporal instanceof Instant) {
-				return "yyyyMMdd'T'HHmmssX";
+				return "uuuuMMdd'T'HHmmssX";
 			}
 			if (hasOffset(temporal)) {
-				return "yyyyMMdd'T'HHmmssxx";
+				return "uuuuMMdd'T'HHmmssxx";
 			}
 			if (hasTime(temporal)) {
-				return "yyyyMMdd'T'HHmmss";
+				return "uuuuMMdd'T'HHmmss";
 			}
-			return "yyyyMMdd";
+			return "uuuuMMdd";
 		}
 	};
 
