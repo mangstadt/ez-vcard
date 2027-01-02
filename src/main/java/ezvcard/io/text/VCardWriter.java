@@ -350,7 +350,7 @@ public class VCardWriter extends StreamWriter implements Flushable {
 				nestedVCard = e.getVCard();
 			}
 
-			CopyOnModify<VCardParameters> parameters = scribe.prepareParameters(property, targetVersion, vcard);
+			CopyOnModify<VCardParameters> parameters = prepareParameters(property, scribe, vcard);
 
 			if (nestedVCard != null) {
 				writeNestedVCard(nestedVCard, property, scribe, parameters.get(), value);

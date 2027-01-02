@@ -713,7 +713,7 @@ public class XCardDocument {
 			}
 
 			//marshal the parameters
-			CopyOnModify<VCardParameters> parameters = scribe.prepareParameters(property, targetVersion, vcard);
+			CopyOnModify<VCardParameters> parameters = prepareParameters(property, scribe, vcard);
 			removeUnsupportedParameters(parameters);
 			if (!parameters.get().isEmpty()) {
 				Element parametersElement = marshalParameters(parameters.get());

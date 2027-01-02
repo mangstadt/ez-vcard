@@ -375,6 +375,18 @@ public class VCardParameters extends ListMultimap<LaciToken, String> {
 	}
 
 	/**
+	 * Determines whether a parameter is supported by the given vCard version.
+	 * @param name the parameter name
+	 * @param version the vCard version
+	 * @return true if the parameter is supported by the version (or has no
+	 * version restrictions), false otherwise
+	 */
+	public static boolean isSupportedBy(LaciToken name, VCardVersion version) {
+		Set<VCardVersion> versions = supportedVersions.get(name);
+		return (versions == null) || versions.contains(version);
+	}
+
+	/**
 	 * Creates a list of parameters.
 	 */
 	public VCardParameters() {

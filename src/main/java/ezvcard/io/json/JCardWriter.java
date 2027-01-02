@@ -168,7 +168,7 @@ public class JCardWriter extends StreamWriter implements Flushable {
 
 			String group = property.getGroup();
 			String name = scribe.getPropertyName().toLowerCase();
-			CopyOnModify<VCardParameters> parameters = scribe.prepareParameters(property, targetVersion, vcard);
+			CopyOnModify<VCardParameters> parameters = prepareParameters(property, scribe, vcard);
 			removeUnsupportedParameters(parameters);
 			VCardDataType dataType = scribe.dataType(property, targetVersion);
 

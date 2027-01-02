@@ -350,7 +350,7 @@ public class XCardWriter extends XCardWriterBase {
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	private void write(VCardProperty property, VCard vcard) throws SAXException {
 		VCardPropertyScribe scribe = index.getPropertyScribe(property);
-		CopyOnModify<VCardParameters> parameters = scribe.prepareParameters(property, targetVersion, vcard);
+		CopyOnModify<VCardParameters> parameters = prepareParameters(property, scribe, vcard);
 
 		removeUnsupportedParameters(parameters);
 
