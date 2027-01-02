@@ -2,23 +2,39 @@ package ezvcard.io;
 
 import java.io.Closeable;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
+
+import com.github.mangstadt.vinnie.LaciToken;
 
 import ezvcard.Ezvcard;
 import ezvcard.Messages;
 import ezvcard.VCard;
+import ezvcard.VCardDataType;
 import ezvcard.VCardVersion;
 import ezvcard.io.scribe.ScribeIndex;
 import ezvcard.io.scribe.VCardPropertyScribe;
+import ezvcard.parameter.AddressType;
+import ezvcard.parameter.EmailType;
+import ezvcard.parameter.Encoding;
+import ezvcard.parameter.TelephoneType;
+import ezvcard.parameter.UrlType;
+import ezvcard.parameter.VCardParameter;
 import ezvcard.parameter.VCardParameters;
 import ezvcard.property.Address;
+import ezvcard.property.Email;
 import ezvcard.property.Label;
 import ezvcard.property.ProductId;
 import ezvcard.property.RawProperty;
+import ezvcard.property.Telephone;
+import ezvcard.property.Url;
 import ezvcard.property.VCardProperty;
 import ezvcard.util.CopyOnModify;
 
@@ -111,20 +127,20 @@ public abstract class StreamWriter implements Closeable {
 	}
 
 	/**
-	 * Gets whether properties that do not support the target version will be
-	 * excluded from the written vCard.
-	 * @return true to exclude properties that do not support the target
-	 * version, false not to (defaults to true)
+	 * Gets whether properties and parameters that do not support the target
+	 * version will be excluded from the written vCard.
+	 * @return true to exclude properties and parameters that do not support the
+	 * target version, false not to (defaults to true)
 	 */
 	public boolean isVersionStrict() {
 		return versionStrict;
 	}
 
 	/**
-	 * Sets whether to exclude properties that do not support the target version
-	 * from the written vCard.
-	 * @param versionStrict true to exclude such properties, false not to
-	 * (defaults to true)
+	 * Sets whether to exclude properties and parameters that do not support the
+	 * target version from the written vCard.
+	 * @param versionStrict true to exclude such properties and parameters,
+	 * false not to (defaults to true)
 	 */
 	public void setVersionStrict(boolean versionStrict) {
 		this.versionStrict = versionStrict;
@@ -216,6 +232,94 @@ public abstract class StreamWriter implements Closeable {
 	}
 
 	@SuppressWarnings({ "rawtypes", "unchecked" })
+	protected CopyOnModify<VCardParameters> prepareParameters(VCardProperty property, VCardPropertyScribe scribe, VCard vcard) {
+		VCardVersion targetVersion = getTargetVersion();
+		CopyOnModify<VCardParameters> parameters = scribe.prepareParameters(property, targetVersion, vcard);
+		if (versionStrict) {
+			removeUnsupportedParameters(property, parameters, targetVersion);
+		}
+		return parameters;
+	}
+
+	private void removeUnsupportedParameters(VCardProperty property, CopyOnModify<VCardParameters> parameters, VCardVersion targetVersion) {
+		VCardParameters params = parameters.get();
+		if (params.isEmpty()) {
+			return;
+		}
+
+		List<LaciToken> unsupportedNames = null;
+		for (Map.Entry<LaciToken, List<String>> entry : params) {
+			LaciToken name = entry.getKey();
+			if (!VCardParameters.isSupportedBy(name, targetVersion)) {
+				if (unsupportedNames == null) {
+					unsupportedNames = new ArrayList<>();
+				}
+				unsupportedNames.add(name);
+			}
+		}
+		if (unsupportedNames != null) {
+			VCardParameters modified = parameters.modify();
+			unsupportedNames.forEach(modified::removeAll);
+		}
+
+		removeUnsupportedParameterValues(parameters, VCardParameters.ENCODING, value -> {
+			Encoding encoding = Encoding.find(value);
+			return (encoding == null) || encoding.isSupportedBy(targetVersion);
+		});
+		removeUnsupportedParameterValues(parameters, VCardParameters.VALUE, value -> {
+			VCardDataType dataType = VCardDataType.find(value);
+			return (dataType == null) || dataType.isSupportedBy(targetVersion);
+		});
+
+		Function<String, VCardParameter> typeFinder = getTypeParameterFinder(property);
+		if (typeFinder != null) {
+			removeUnsupportedParameterValues(parameters, VCardParameters.TYPE, value -> {
+				VCardParameter type = typeFinder.apply(value);
+				return (type == null) || type.isSupportedBy(targetVersion);
+			});
+		}
+	}
+
+	private static void removeUnsupportedParameterValues(CopyOnModify<VCardParameters> parameters, LaciToken name, Predicate<String> isSupported) {
+		List<String> values = parameters.get().get(name);
+		if (values.isEmpty()) {
+			return;
+		}
+
+		List<String> unsupported = null;
+		for (String value : values) {
+			if (!isSupported.test(value)) {
+				if (unsupported == null) {
+					unsupported = new ArrayList<>();
+				}
+				unsupported.add(value);
+			}
+		}
+		if (unsupported != null) {
+			VCardParameters modified = parameters.modify();
+			for (String value : unsupported) {
+				modified.remove(name, value);
+			}
+		}
+	}
+
+	private static Function<String, VCardParameter> getTypeParameterFinder(VCardProperty property) {
+		if (property instanceof Email) {
+			return EmailType::find;
+		}
+		if (property instanceof Address) {
+			return AddressType::find;
+		}
+		if (property instanceof Telephone) {
+			return TelephoneType::find;
+		}
+		if (property instanceof Url) {
+			return UrlType::find;
+		}
+		return null;
+	}
+
+	@SuppressWarnings({ "rawtypes", "unchecked" })
 	private void createLabel(Address property, VCardVersion targetVersion, VCard vcard, List<VCardProperty> propertiesToAdd) {
 		String labelStr = property.getLabel();
 		if (labelStr == null) {
@@ -223,7 +327,7 @@ public abstract class StreamWriter implements Closeable {
 		}
 
 		VCardPropertyScribe scribe = index.getPropertyScribe(property);
-		CopyOnModify<VCardParameters> adrParams = scribe.prepareParameters(property, targetVersion, vcard);
+		CopyOnModify<VCardParameters> adrParams = prepareParameters(property, scribe, vcard);
 
 		Label label = new Label(labelStr);
 		label.getParameters().putAll(VCardParameters.TYPE, adrParams.get().getTypes());
